@@ -416,15 +416,26 @@ const KNOWN_KEYS: [&str; 10] = [
 
 // ── Ed25519 signing key persistence helpers ─────────────────────────────
 
+/// Fallible Ed25519 signing key generation using the OS RNG. Returns an error
+/// instead of panicking if OS entropy collection fails.
+pub fn try_generate_signing_key() -> Result<(ed25519_dalek::SigningKey, String), String> {
+    let mut seed = zeroize::Zeroizing::new([0u8; 32]);
+    getrandom::getrandom(&mut *seed)
+        .map_err(|e| format!("OS RNG failed while generating Ed25519 signing key: {e}"))?;
+    let signing_key = ed25519_dalek::SigningKey::from_bytes(&seed);
+    let pubkey_hex = hex_encode(&signing_key.verifying_key().to_bytes());
+    Ok((signing_key, pubkey_hex))
+}
+
 /// Generate a fresh Ed25519 signing key using the OS RNG. Returns
 /// `(signing_key, verifying_key_hex)` — the verifying-key hex is the value
 /// that downstream consumers need to recognize the signer (it gets written
 /// into the manifest's `signer_pubkey` field when the key is used to sign).
 pub fn generate_signing_key() -> (ed25519_dalek::SigningKey, String) {
-    use rand_core::OsRng;
-    let signing_key = ed25519_dalek::SigningKey::generate(&mut OsRng);
-    let pubkey_hex = hex_encode(&signing_key.verifying_key().to_bytes());
-    (signing_key, pubkey_hex)
+    match try_generate_signing_key() {
+        Ok(pair) => pair,
+        Err(err) => panic!("{err}"),
+    }
 }
 
 /// Serialize a signing key to a stable ASCII-hex form suitable for writing

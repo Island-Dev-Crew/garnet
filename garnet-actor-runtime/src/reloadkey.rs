@@ -41,6 +41,8 @@
 use blake3::Hasher;
 use ed25519_dalek::{Signature, SigningKey, Verifier, VerifyingKey, SECRET_KEY_LENGTH};
 use rand::rngs::OsRng;
+use rand::RngCore;
+use zeroize::Zeroizing;
 
 /// The canonical magic string prefix. Distinguishes reload signatures
 /// from any other Ed25519 signature the same key may produce.
@@ -96,7 +98,9 @@ pub fn derive_actor_id(seed: &[u8]) -> [u8; 32] {
 
 /// Generate a fresh (SigningKey, VerifyingKey) pair.
 pub fn generate_keypair() -> (SigningKey, VerifyingKey) {
-    let sk = SigningKey::generate(&mut OsRng);
+    let mut seed = Zeroizing::new([0u8; SECRET_KEY_LENGTH]);
+    OsRng.fill_bytes(&mut *seed);
+    let sk = SigningKey::from_bytes(&seed);
     let vk = sk.verifying_key();
     (sk, vk)
 }

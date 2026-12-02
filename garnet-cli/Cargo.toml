@@ -25,8 +25,8 @@ miette = { version = "7.6", features = ["fancy"] }
 blake3 = "1.5"
 rusqlite = { version = "0.43", features = ["bundled"] }
 getrandom = "0.2"
-ed25519-dalek = { version = "2.1", features = ["rand_core"] }
-rand_core = { version = "0.6", features = ["std"] }
+ed25519-dalek = "3.0"
+zeroize = "1"
 reedline = "0.53.0"
 serde_json = "1"
 fluent-uri = "0.4.1"

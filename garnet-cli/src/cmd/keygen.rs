@@ -8,7 +8,13 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 pub fn run(keyfile: PathBuf) -> ExitCode {
-    let (signing_key, pubkey_hex) = manifest::generate_signing_key();
+    let (signing_key, pubkey_hex) = match manifest::try_generate_signing_key() {
+        Ok(pair) => pair,
+        Err(e) => {
+            eprintln!("failed to generate signing key: {e}");
+            return ExitCode::from(1);
+        }
+    };
     let key_hex = manifest::signing_key_to_hex(&signing_key);
     // Write with a trailing newline — POSIX-friendly.
     let body = format!("{key_hex}\n");
