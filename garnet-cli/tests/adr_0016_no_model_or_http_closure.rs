@@ -186,6 +186,7 @@ const ALLOWED_GARNET_CLI_CLOSURE: &[&str] = &[
     "heck",
     "hermit-abi",
     "hmac",
+    "hybrid-array",
     "id-arena",
     "indexmap",
     "is-ci",

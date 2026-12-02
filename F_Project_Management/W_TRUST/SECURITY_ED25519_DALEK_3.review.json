@@ -1,0 +1,32 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "1b869f7052434357fc45bb906d900092101ffd05",
+  "blocking_findings": [],
+  "content_digest": "sha256:bc7cf6fbec78d02e3382e351a8b494da7cb2117f845fecb9b75ad010ce59aa95",
+  "head_repository": "Island-Dev-Crew/garnet",
+  "head_repository_id": 1218183013,
+  "pull_request_id": 5600382496,
+  "pull_request_number": 640,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "PR #640 (branch security/bump-ed25519-dalek-3) bound to exact origin/main 1b869f7052434357fc45bb906d900092101ffd05. Content proof binds exact reviewed_head 32716a8928a0ddfaa8a43ff5b17991d8a7cae36f (tree 1650c82d39588bfba57c1950792e211ce6885296) and does not extend or backdate reviewed_head coverage. Touched trust-kernel paths: Cargo.lock, garnet-cli/Cargo.toml, garnet-cli/src/cmd/keygen.rs, garnet-cli/src/manifest.rs (content digest sha256:bc7cf6fbec78d02e3382e351a8b494da7cb2117f845fecb9b75ad010ce59aa95). SCOPE: Resolves upstream RUSTSEC-2026-0620 (curve25519-dalek 4.1.3 AVX-512 scalar multiplication bug) by upgrading ed25519-dalek 2.2.0 -> 3.0.0 and curve25519-dalek 4.1.3 -> 5.1.0 across garnet-cli and garnet-actor-runtime, dropping unused rand_core 0.6 from garnet-cli, zeroizing temporary 32-byte OS-RNG keygen seeds via zeroize::Zeroizing with fallible CLI keygen error handling (zero unsafe, zero unwrap/expect), reviewing and allowlisting pure RustCrypto no_std crate hybrid-array 0.4.10 in ADR-0016 closure guard garnet-cli/tests/adr_0016_no_model_or_http_closure.rs, rematerializing reproducible docs/playground/pkg/ (Rust 1.95.0, pinned Node v22.22.2), and refreshing F_Project_Management/LAUNCH/W_PLAY_BROWSER_PROOF.json and ops/lane2a/evidence/30-playground-browser.png. CROSS-FAMILY SEAT: OpenAI Codex (gpt-6-astra, read-only) completed full verification at 32716a8928a0ddfaa8a43ff5b17991d8a7cae36f returning VERDICT: CONFIRM (0H/0M/0L), confirming all 11 changed files, all 243 CLI dependency identities and 389 cached crate files, Zeroizing seed handling, ADR-0016 closure compliance, and WASM/W-PLAY evidence bindings. IMPLEMENTER CHECKS: cargo +1.95.0 fmt --all -- --check, cargo +1.98.0 clippy --workspace --all-targets --locked -- -D warnings, cargo +1.95.0 test --workspace --locked (2,515 passed, 0 failed, 6 ignored), xtask truth --check, cargo audit --no-fetch (0 vulnerabilities across 1,594 advisories), cargo deny check --disable-fetch (advisories ok, bans ok, licenses ok, sources ok), garnet_wasm_readiness.py --gate (browser_ready: true, blockers: []), check-agent-contracts.py (24/24), garnet_msrv_status.py --gate (ok: true), garnet_text_byte_policy_status.py --gate (ok: true), and check_dogfood_pr_body.py all passed. AUTHORS: Every commit carries the GitHub noreply identity for IslandDevCrew (ID 275140286). MERGE AUTHORITY: This premerge record is reviewer evidence only; exact-head authenticated GitHub approval by IDC-Trust-Review (ID 306739987) and Jon's merge remain required.",
+  "review_state": "APPROVED",
+  "reviewed_head": "32716a8928a0ddfaa8a43ff5b17991d8a7cae36f",
+  "reviewed_tree": "1650c82d39588bfba57c1950792e211ce6885296",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "Cargo.lock",
+    "garnet-cli/Cargo.toml",
+    "garnet-cli/src/cmd/keygen.rs",
+    "garnet-cli/src/manifest.rs"
+  ],
+  "verdict": "pass"
+}
