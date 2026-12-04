@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 import fnmatch
+import gzip
 import hashlib
 import hmac
 import json
@@ -42,7 +43,10 @@ DIFF_CAPS_TIMEOUT_SECONDS = 60
 HTTP_TIMEOUT_SECONDS = 30
 MAX_API_RESPONSE_BYTES = 10 * 1024 * 1024
 MAX_RELEASE_ARCHIVE_BYTES = 200 * 1024 * 1024
+MAX_ARCHIVE_HEADER_OVERHEAD_BYTES = 16 * 1024
+MAX_ARCHIVE_MEMBERS = 64
 MAX_COMMENT_PAGES = 10
+DEFAULT_COMMENT_AUTHORS = frozenset({"github-actions[bot]"})
 MAX_REDIRECT_HOPS = 5
 
 GITHUB_API_ORIGIN = "https://api.github.com"
@@ -621,6 +625,26 @@ def _write_bytes_no_follow(path: Path, data: bytes, *, mode: int) -> None:
         os.chmod(path, mode)
 
 
+class _BoundedReader:
+    """File-like wrapper that fails closed once total bytes read exceed ``limit``."""
+
+    def __init__(self, inner: Any, limit: int) -> None:
+        self._inner = inner
+        self._limit = limit
+        self._read = 0
+
+    def read(self, size: int = -1) -> bytes:
+        remaining = self._limit - self._read
+        if remaining < 0:
+            raise ActionError("Decompressed archive exceeded size limit")
+        to_read = remaining + 1 if size < 0 else min(size, remaining + 1)
+        chunk = self._inner.read(to_read)
+        self._read += len(chunk)
+        if self._read > self._limit:
+            raise ActionError("Decompressed archive exceeded size limit")
+        return chunk
+
+
 def _extract_garnet_binary(
     archive_bytes: bytes,
     asset_name: str,
@@ -643,29 +667,48 @@ def _extract_garnet_binary(
 
     out_path = dest_dir / bin_name
     tmp_archive = dest_dir / f".download-{secrets.token_hex(8)}"
+    stream_limit = max_bytes + MAX_ARCHIVE_HEADER_OVERHEAD_BYTES
     try:
         _write_bytes_no_follow(tmp_archive, archive_bytes, mode=0o600)
         if asset_name.endswith(".tar.gz"):
-            with tarfile.open(tmp_archive, mode="r:gz") as tf:
-                for member in tf.getmembers():
-                    if not member.isfile():
-                        continue
-                    member_posix = PurePosixPath(member.name)
-                    if member_posix.is_absolute() or ".." in member_posix.parts:
-                        raise ActionError(f"Refusing unsafe tar member path: {member.name!r}")
-                    if member_posix.name == bin_name:
-                        extracted = tf.extractfile(member)
-                        if extracted is None:
-                            raise ActionError(f"Could not read {bin_name} from tarball")
-                        with extracted:
-                            binary_bytes = extracted.read(max_bytes + 1)
-                        if len(binary_bytes) > max_bytes:
-                            raise ActionError("Extracted garnet binary exceeded size limit")
-                        _write_bytes_no_follow(out_path, binary_bytes, mode=0o700)
-                        return out_path
+            try:
+                with gzip.open(tmp_archive, mode="rb") as gz_stream:
+                    bounded = _BoundedReader(gz_stream, stream_limit)
+                    with tarfile.open(fileobj=bounded, mode="r|") as tf:  # type: ignore[arg-type]
+                        seen = 0
+                        for member in tf:
+                            seen += 1
+                            if seen > MAX_ARCHIVE_MEMBERS:
+                                raise ActionError("Tar archive exceeded member count limit")
+                            if not member.isfile():
+                                continue
+                            member_posix = PurePosixPath(member.name)
+                            if member_posix.is_absolute() or ".." in member_posix.parts:
+                                raise ActionError(
+                                    f"Refusing unsafe tar member path: {member.name!r}"
+                                )
+                            if member.size > max_bytes:
+                                raise ActionError("Extracted garnet binary exceeded size limit")
+                            if member_posix.name == bin_name:
+                                extracted = tf.extractfile(member)
+                                if extracted is None:
+                                    raise ActionError(f"Could not read {bin_name} from tarball")
+                                with extracted:
+                                    binary_bytes = extracted.read(max_bytes + 1)
+                                if len(binary_bytes) > max_bytes:
+                                    raise ActionError(
+                                        "Extracted garnet binary exceeded size limit"
+                                    )
+                                _write_bytes_no_follow(out_path, binary_bytes, mode=0o700)
+                                return out_path
+            except (EOFError, OSError, tarfile.TarError) as exc:
+                raise ActionError(f"Invalid or oversized tar.gz archive: {exc}") from None
         elif asset_name.endswith(".zip"):
             with zipfile.ZipFile(tmp_archive, mode="r") as zf:
-                for info in zf.infolist():
+                infos = zf.infolist()
+                if len(infos) > MAX_ARCHIVE_MEMBERS:
+                    raise ActionError("Zip archive exceeded member count limit")
+                for info in infos:
                     if info.is_dir():
                         continue
                     # Reject symlinks stored inside zip archives.
@@ -705,7 +748,8 @@ def _garnet_version_matches(bin_path: str, version: str) -> bool:
     if proc.returncode != 0:
         return False
     out = proc.stdout.decode("utf-8", errors="replace")
-    return f"garnet {version}" in out
+    pattern = rf"(?<![A-Za-z0-9._-])garnet\s+{re.escape(version)}(?![A-Za-z0-9._-])"
+    return re.search(pattern, out) is not None
 
 
 def resolve_garnet_binary(
@@ -1169,6 +1213,7 @@ def upsert_pr_comment(
     pr_number: int,
     token: str,
     body: str,
+    allowed_authors: frozenset[str] = DEFAULT_COMMENT_AUTHORS,
     opener: urllib.request.OpenerDirector | None = None,
 ) -> dict[str, Any]:
     """Create or update one idempotent PR comment identified by ``COMMENT_MARKER``."""
@@ -1192,9 +1237,13 @@ def upsert_pr_comment(
                 continue
             comment_body = comment.get("body")
             comment_id = comment.get("id")
+            comment_user = comment.get("user")
+            author_login = comment_user.get("login") if isinstance(comment_user, dict) else None
             if (
                 isinstance(comment_body, str)
                 and comment_body.lstrip().startswith(COMMENT_MARKER)
+                and isinstance(author_login, str)
+                and author_login in allowed_authors
                 and type(comment_id) is int
                 and comment_id > 0
             ):

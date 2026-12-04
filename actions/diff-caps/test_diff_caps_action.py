@@ -174,6 +174,7 @@ class _MockGitHubOpener:
             created = {
                 "id": self._next_id,
                 "body": body["body"],
+                "user": {"login": "github-actions[bot]"},
                 "html_url": f"https://github.com/org/repo/pull/1#issuecomment-{self._next_id}",
             }
             self.comments.append(created)
@@ -768,6 +769,7 @@ class DiffCapsActionTestCase(unittest.TestCase):
     def test_pr_comment_ignores_human_comment_quoting_marker_mid_body(self) -> None:
         human_comment = {
             "id": 77,
+            "user": {"login": "github-actions[bot]"},
             "body": f"Hey folks, look at {action.COMMENT_MARKER} in the workflow docs!",
         }
         opener = _MockGitHubOpener(initial_comments=[human_comment])
@@ -784,6 +786,70 @@ class DiffCapsActionTestCase(unittest.TestCase):
         self.assertEqual(len(opener.comments), 2)
         self.assertEqual(opener.comments[0]["id"], 77)
         self.assertIn("Hey folks", str(opener.comments[0]["body"]))
+
+    def test_pr_comment_refuses_to_overwrite_human_authored_marker_comment(self) -> None:
+        spoofed_human_comment = {
+            "id": 88,
+            "user": {"login": "some-contributor"},
+            "body": f"{action.COMMENT_MARKER}\nHuman comment starting with marker",
+        }
+        opener = _MockGitHubOpener(initial_comments=[spoofed_human_comment])
+        res = action.upsert_pr_comment(
+            api_base=action.GITHUB_API_ORIGIN,
+            repository="Island-Dev-Crew/garnet",
+            pr_number=9,
+            token="ghs_test_token_ownership",
+            body=f"{action.COMMENT_MARKER}\n## Garnet Capability Diff\n",
+            opener=opener,
+        )
+        self.assertEqual(res["action"], "created")
+        self.assertEqual([r[0] for r in opener.requests], ["GET", "POST"])
+        self.assertEqual(len(opener.comments), 2)
+        self.assertEqual(opener.comments[0]["id"], 88)
+        self.assertIn("Human comment", str(opener.comments[0]["body"]))
+
+    def test_tar_decompression_bomb_is_bounded_during_enumeration(self) -> None:
+        buf = io.BytesIO()
+        with action.tarfile.open(fileobj=buf, mode="w:gz") as tf:
+            pad = action.tarfile.TarInfo("padding.bin")
+            pad_data = b"\x00" * (2 * 1024 * 1024)
+            pad.size = len(pad_data)
+            tf.addfile(pad, io.BytesIO(pad_data))
+            bin_info = action.tarfile.TarInfo("garnet")
+            bin_data = b"#!/bin/sh\necho ok\n"
+            bin_info.size = len(bin_data)
+            tf.addfile(bin_info, io.BytesIO(bin_data))
+        bomb_bytes = buf.getvalue()
+        self.assertLess(len(bomb_bytes), 32_768)
+        with self.assertRaisesRegex(action.ActionError, "exceeded size limit"):
+            action._extract_garnet_binary(
+                bomb_bytes,
+                "garnet-0.8.5-x86_64-unknown-linux-gnu.tar.gz",
+                "garnet",
+                self.tmp_path / "bomb-dest",
+                max_bytes=64,
+            )
+
+    def test_garnet_version_matching_requires_exact_token(self) -> None:
+        def _make_fake(label: str, out: str) -> str:
+            p = self.tmp_path / f"fake-{label}"
+            p.write_text(f"#!/bin/sh\nprintf '%s\\n' '{out}'\n", encoding="utf-8")
+            p.chmod(0o755)
+            return str(p)
+
+        self.assertTrue(action._garnet_version_matches(_make_fake("exact", "garnet 0.8.5"), "0.8.5"))
+        self.assertTrue(
+            action._garnet_version_matches(_make_fake("extra", "garnet 0.8.5 (abc1234)"), "0.8.5")
+        )
+        self.assertFalse(
+            action._garnet_version_matches(_make_fake("suffix", "garnet 0.8.50"), "0.8.5")
+        )
+        self.assertFalse(
+            action._garnet_version_matches(_make_fake("prerelease", "garnet 0.8.5-rc.1"), "0.8.5")
+        )
+        self.assertFalse(
+            action._garnet_version_matches(_make_fake("prefix", "garnet 10.8.5"), "0.8.5")
+        )
 
     @staticmethod
     def _find_live_garnet_binary() -> str | None:
