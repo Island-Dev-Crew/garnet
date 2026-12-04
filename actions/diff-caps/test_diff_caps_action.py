@@ -670,10 +670,138 @@ class DiffCapsActionTestCase(unittest.TestCase):
                 self.tmp_path / "extract-zip",
             )
 
-    @unittest.skipUnless(shutil.which("garnet"), "garnet binary not installed on PATH")
+    def test_zip_and_tar_extraction_enforce_streaming_size_limit(self) -> None:
+        import tarfile
+        import zipfile
+
+        oversized_payload = b"X" * 128
+
+        # Zip streaming cap rejects payload exceeding max_bytes.
+        zbuf = io.BytesIO()
+        with zipfile.ZipFile(zbuf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("garnet.exe", oversized_payload)
+        with self.assertRaisesRegex(action.ActionError, "exceeded size limit"):
+            action._extract_garnet_binary(
+                zbuf.getvalue(),
+                "garnet-0.8.5-x86_64-pc-windows-msvc.zip",
+                "garnet.exe",
+                self.tmp_path / "extract-zip-oversize",
+                max_bytes=64,
+            )
+
+        # Tar streaming cap rejects payload exceeding max_bytes.
+        tbuf = io.BytesIO()
+        with tarfile.open(fileobj=tbuf, mode="w:gz") as tf:
+            info = tarfile.TarInfo("garnet")
+            info.size = len(oversized_payload)
+            tf.addfile(info, io.BytesIO(oversized_payload))
+        with self.assertRaisesRegex(action.ActionError, "exceeded size limit"):
+            action._extract_garnet_binary(
+                tbuf.getvalue(),
+                "garnet-0.8.5-x86_64-unknown-linux-gnu.tar.gz",
+                "garnet",
+                self.tmp_path / "extract-tar-oversize",
+                max_bytes=64,
+            )
+
+    def test_extraction_refuses_symlinks_and_never_reuses_predictable_cache(self) -> None:
+        import tarfile
+        from unittest import mock
+
+        tbuf = io.BytesIO()
+        with tarfile.open(fileobj=tbuf, mode="w:gz") as tf:
+            payload = b"#!/bin/sh\necho garnet 9.9.9\n"
+            info = tarfile.TarInfo("garnet")
+            info.size = len(payload)
+            tf.addfile(info, io.BytesIO(payload))
+        archive_bytes = tbuf.getvalue()
+
+        # 1. Symlinked extraction directory must be refused.
+        real_dir = self.tmp_path / "real-dest"
+        real_dir.mkdir()
+        link_dir = self.tmp_path / "link-dest"
+        link_dir.symlink_to(real_dir)
+        with self.assertRaisesRegex(action.ActionError, "symlinked extraction directory"):
+            action._extract_garnet_binary(
+                archive_bytes,
+                "garnet-9.9.9-x86_64-unknown-linux-gnu.tar.gz",
+                "garnet",
+                link_dir,
+            )
+
+        # 2. Pre-existing symlinked output file inside dest_dir must be refused (O_NOFOLLOW/O_EXCL).
+        planted_dir = self.tmp_path / "planted-dest"
+        planted_dir.mkdir()
+        victim = self.tmp_path / "victim"
+        victim.write_text("untouched", encoding="utf-8")
+        (planted_dir / "garnet").symlink_to(victim)
+        with self.assertRaises(action.ActionError):
+            action._extract_garnet_binary(
+                archive_bytes,
+                "garnet-9.9.9-x86_64-unknown-linux-gnu.tar.gz",
+                "garnet",
+                planted_dir,
+            )
+        self.assertEqual(victim.read_text(encoding="utf-8"), "untouched")
+
+        # 3. Pre-planted predictable cache dir in RUNNER_TEMP must NOT be trusted or executed.
+        fake_runner_temp = self.tmp_path / "runner-temp"
+        decoy_dir = fake_runner_temp / "garnet-diff-caps-bin-9.9.9"
+        decoy_dir.mkdir(parents=True)
+        decoy_bin = decoy_dir / "garnet"
+        decoy_bin.write_text("#!/bin/sh\necho 'garnet 9.9.9'\n", encoding="utf-8")
+        decoy_bin.chmod(0o755)
+
+        with (
+            mock.patch.dict(os.environ, {"RUNNER_TEMP": str(fake_runner_temp)}),
+            mock.patch.object(action.shutil, "which", return_value=None),
+            mock.patch.object(
+                action,
+                "_download_verified_https_bytes",
+                side_effect=action.ActionError("verified download attempted"),
+            ) as mock_dl,
+        ):
+            with self.assertRaisesRegex(action.ActionError, "verified download attempted"):
+                action.resolve_garnet_binary("", "9.9.9")
+            mock_dl.assert_called_once()
+
+    def test_pr_comment_ignores_human_comment_quoting_marker_mid_body(self) -> None:
+        human_comment = {
+            "id": 77,
+            "body": f"Hey folks, look at {action.COMMENT_MARKER} in the workflow docs!",
+        }
+        opener = _MockGitHubOpener(initial_comments=[human_comment])
+        res = action.upsert_pr_comment(
+            api_base=action.GITHUB_API_ORIGIN,
+            repository="Island-Dev-Crew/garnet",
+            pr_number=9,
+            token="ghs_test_token_marker_prefix",
+            body=f"{action.COMMENT_MARKER}\n## Garnet Capability Diff\n",
+            opener=opener,
+        )
+        self.assertEqual(res["action"], "created")
+        self.assertEqual([r[0] for r in opener.requests], ["GET", "POST"])
+        self.assertEqual(len(opener.comments), 2)
+        self.assertEqual(opener.comments[0]["id"], 77)
+        self.assertIn("Hey folks", str(opener.comments[0]["body"]))
+
+    @staticmethod
+    def _find_live_garnet_binary() -> str | None:
+        on_path = shutil.which("garnet")
+        if on_path:
+            return on_path
+        repo_root = ACTION_DIR.parents[1]
+        exe_name = "garnet.exe" if os.name == "nt" else "garnet"
+        for profile in ("release", "debug"):
+            candidate = repo_root / "target" / profile / exe_name
+            if candidate.is_file() and (os.name == "nt" or os.access(candidate, os.X_OK)):
+                return str(candidate)
+        return None
+
     def test_live_garnet_binary_end_to_end(self) -> None:
-        real_garnet = shutil.which("garnet")
-        assert real_garnet is not None
+        real_garnet = self._find_live_garnet_binary()
+        if real_garnet is None:
+            self.skipTest("garnet binary not found on PATH or in target/{release,debug}")
         base = self._commit_files(
             {
                 "keep.garnet": "@caps(fs)\ndef main() { 1 }\n",

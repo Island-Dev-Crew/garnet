@@ -599,13 +599,52 @@ def _parse_sha256sums(text: str, asset_name: str) -> str:
     raise ActionError(f"Asset {asset_name!r} not found in SHA256SUMS")
 
 
-def _extract_garnet_binary(archive_bytes: bytes, asset_name: str, bin_name: str, dest_dir: Path) -> Path:
+def _write_bytes_no_follow(path: Path, data: bytes, *, mode: int) -> None:
+    """Atomically create a new regular file via O_CREAT|O_EXCL|O_NOFOLLOW."""
+    if path.is_symlink():
+        raise ActionError(f"Refusing to write through symlink: {path}")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(str(path), flags, mode)
+    except OSError as exc:
+        raise ActionError(f"Refusing or unable to create file {path}: {exc}") from exc
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+    except Exception:
+        try:
+            path.unlink()
+        except OSError:
+            pass
+        raise
+    if os.name != "nt":
+        os.chmod(path, mode)
+
+
+def _extract_garnet_binary(
+    archive_bytes: bytes,
+    asset_name: str,
+    bin_name: str,
+    dest_dir: Path,
+    *,
+    max_bytes: int = MAX_RELEASE_ARCHIVE_BYTES,
+) -> Path:
     """Safely extract only the ``garnet`` binary from a verified archive."""
-    dest_dir.mkdir(parents=True, exist_ok=True)
+    if dest_dir.is_symlink():
+        raise ActionError(f"Refusing symlinked extraction directory: {dest_dir}")
+    dest_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    st = os.lstat(dest_dir)
+    if not stat.S_ISDIR(st.st_mode):
+        raise ActionError(f"Extraction destination is not a directory: {dest_dir}")
+    if os.name != "nt" and st.st_uid != os.geteuid():
+        raise ActionError(f"Refusing extraction directory not owned by current user: {dest_dir}")
+    if os.name != "nt":
+        os.chmod(dest_dir, 0o700)
+
     out_path = dest_dir / bin_name
     tmp_archive = dest_dir / f".download-{secrets.token_hex(8)}"
     try:
-        tmp_archive.write_bytes(archive_bytes)
+        _write_bytes_no_follow(tmp_archive, archive_bytes, mode=0o600)
         if asset_name.endswith(".tar.gz"):
             with tarfile.open(tmp_archive, mode="r:gz") as tf:
                 for member in tf.getmembers():
@@ -618,11 +657,11 @@ def _extract_garnet_binary(archive_bytes: bytes, asset_name: str, bin_name: str,
                         extracted = tf.extractfile(member)
                         if extracted is None:
                             raise ActionError(f"Could not read {bin_name} from tarball")
-                        binary_bytes = extracted.read(MAX_RELEASE_ARCHIVE_BYTES + 1)
-                        if len(binary_bytes) > MAX_RELEASE_ARCHIVE_BYTES:
+                        with extracted:
+                            binary_bytes = extracted.read(max_bytes + 1)
+                        if len(binary_bytes) > max_bytes:
                             raise ActionError("Extracted garnet binary exceeded size limit")
-                        out_path.write_bytes(binary_bytes)
-                        out_path.chmod(0o755)
+                        _write_bytes_no_follow(out_path, binary_bytes, mode=0o700)
                         return out_path
         elif asset_name.endswith(".zip"):
             with zipfile.ZipFile(tmp_archive, mode="r") as zf:
@@ -637,16 +676,16 @@ def _extract_garnet_binary(archive_bytes: bytes, asset_name: str, bin_name: str,
                     if member_posix.is_absolute() or ".." in member_posix.parts:
                         raise ActionError(f"Refusing unsafe zip member path: {info.filename!r}")
                     if member_posix.name == bin_name:
-                        if info.file_size > MAX_RELEASE_ARCHIVE_BYTES:
+                        with zf.open(info, "r") as stream:
+                            binary_bytes = stream.read(max_bytes + 1)
+                        if len(binary_bytes) > max_bytes:
                             raise ActionError("Extracted garnet binary exceeded size limit")
-                        out_path.write_bytes(zf.read(info))
-                        if os.name != "nt":
-                            out_path.chmod(0o755)
+                        _write_bytes_no_follow(out_path, binary_bytes, mode=0o700)
                         return out_path
         else:
             raise ActionError(f"Unsupported archive format: {asset_name!r}")
     finally:
-        if tmp_archive.exists():
+        if tmp_archive.exists() or tmp_archive.is_symlink():
             tmp_archive.unlink()
     raise ActionError(f"Executable {bin_name!r} not found inside {asset_name!r}")
 
@@ -669,7 +708,12 @@ def _garnet_version_matches(bin_path: str, version: str) -> bool:
     return f"garnet {version}" in out
 
 
-def resolve_garnet_binary(garnet_bin: str, garnet_version: str) -> str:
+def resolve_garnet_binary(
+    garnet_bin: str,
+    garnet_version: str,
+    *,
+    extract_root: Path | None = None,
+) -> str:
     """Resolve an executable ``garnet`` binary from explicit path, PATH, or release."""
     explicit = garnet_bin.strip()
     if explicit:
@@ -693,12 +737,6 @@ def resolve_garnet_binary(garnet_bin: str, garnet_version: str) -> str:
             return on_path
 
         asset_name, bin_name = _detect_release_asset(version)
-        cache_root = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir())
-        cached_dir = cache_root / f"garnet-diff-caps-bin-{version}"
-        cached_bin = cached_dir / bin_name
-        if cached_bin.is_file() and _garnet_version_matches(str(cached_bin), version):
-            return str(cached_bin)
-
         base_url = f"https://github.com/{GARNET_RELEASE_REPO}/releases/download/v{version}"
         sums_bytes = _download_verified_https_bytes(
             f"{base_url}/SHA256SUMS", max_bytes=MAX_API_RESPONSE_BYTES
@@ -713,7 +751,11 @@ def resolve_garnet_binary(garnet_bin: str, garnet_version: str) -> str:
                 f"SHA-256 verification failed for {asset_name}: "
                 f"expected {expected_hash}, got {actual_hash}"
             )
-        extracted = _extract_garnet_binary(archive_bytes, asset_name, bin_name, cached_dir)
+        parent_root = extract_root or Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir())
+        private_dir = Path(
+            tempfile.mkdtemp(prefix=f"garnet-diff-caps-bin-{version}-", dir=str(parent_root))
+        )
+        extracted = _extract_garnet_binary(archive_bytes, asset_name, bin_name, private_dir)
         return str(extracted)
 
     on_path = shutil.which("garnet")
@@ -1152,7 +1194,7 @@ def upsert_pr_comment(
             comment_id = comment.get("id")
             if (
                 isinstance(comment_body, str)
-                and COMMENT_MARKER in comment_body
+                and comment_body.lstrip().startswith(COMMENT_MARKER)
                 and type(comment_id) is int
                 and comment_id > 0
             ):
@@ -1309,14 +1351,17 @@ def execute_action(
         config.repo_root, base_oid, head_oid, config.path_filters
     )
 
-    garnet_bin: str | None = None
-    if changed:
-        garnet_bin = resolve_garnet_binary(config.garnet_bin, config.garnet_version)
-
     verdicts: list[FileVerdict] = []
     manifest_cache: dict[tuple[str, str], bytes | None] = {}
     with tempfile.TemporaryDirectory(prefix="garnet-diff-caps-") as tmp_dir:
         tmp_root = Path(tmp_dir)
+        garnet_bin: str | None = None
+        if changed:
+            garnet_bin = resolve_garnet_binary(
+                config.garnet_bin,
+                config.garnet_version,
+                extract_root=tmp_root,
+            )
         base_dir = tmp_root / "base"
         head_dir = tmp_root / "head"
         base_dir.mkdir()
