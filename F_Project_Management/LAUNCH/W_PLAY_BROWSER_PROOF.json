@@ -1,8 +1,8 @@
 {
   "schema": "garnet.w-play.browser-proof/1",
-  "captured_at": "2026-12-04T20:31:39.944Z",
+  "captured_at": "2026-12-04T20:33:14.605Z",
   "verdict": "pass",
-  "duration_ms": 7667,
+  "duration_ms": 7366,
   "execution": {
     "engine": "playwright-browser-page",
     "browser": "158.0.8127.108",
@@ -11,8 +11,8 @@
     "service_workers": "blocked"
   },
   "git": {
-    "tested_commit": "b0536658437b8af14ffc35689d6a48fcfc8c87d6",
-    "tested_tree": "2daf7874a5a1e1933ccf9c6dbd787c1fdbad07b1",
+    "tested_commit": "34160450553c025d2b6749882333ab4e1b30f55f",
+    "tested_tree": "e0a564245986ca0a3bc3b401b93d2d0a7d91fe3c",
     "runtime_inputs_clean": true
   },
   "host": {
