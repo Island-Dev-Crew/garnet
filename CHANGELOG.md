@@ -9,7 +9,22 @@ slice ships labeled "partial," its CHANGELOG entry says so explicitly.
 
 ## [Unreleased]
 
-- **ADR 0016 (D-42) — Remove unlinked `garnet-suggest-llm` crate and guard `garnet-cli` dependency closure:** Removed the unlinked `garnet-suggest-llm/` workspace crate, removed it from root `Cargo.toml`, `Cargo.lock`, `/AGENTS.md` Required Contract Index, and `scripts/check-agent-contracts.py`, updated `scripts/garnet_mit_readiness_status.py` (`compiler_agent_llm_tier` lane moved to `planned` / 0.0% per ADR 0016), `F_Project_Management/GARNET_v0_5_READINESS_BASELINE.json`, `CURRENT_STATE.md`, `C_Language_Specification/GARNET_LLM_SUGGEST.md`, and `F_Project_Management/ADR/0016-models-stay-out-of-the-trust-path.md`, and added `garnet-cli/tests/adr_0016_no_model_or_http_closure.rs` proving that no crate in `garnet-cli`'s transitive `Cargo.lock` dependency closure links an HTTP client, an ML runtime, or `garnet-suggest-llm`. The separate in-language model call remains accepted as a direction, not implemented until all four ADR 0016 conditions hold.
+## [0.8.5] — 2026-12-04 (release candidate)
+
+### Release Candidate Hardening & Version Cut (`v0.8.5`)
+
+- **Curated Release Notes & Workspace Bump:** Added `.github/release-notes/v0.8.5.md`, bumped workspace crates, VS Code extension, and Garnet Studio manifests/lockfiles to `0.8.5`, rematerialized `docs/playground/pkg/` + `W_PLAY_BROWSER_PROOF.json`, and refreshed `docs/truth.json`.
+
+### Language Expressiveness, Ecosystem & Security Milestones Merged Since `v0.8.4`
+
+- **Zero-Dependency `garnet diff-caps` GitHub Action (`actions/diff-caps`):** Added a stdlib-only composite GitHub Action (`action.yml`, `diff_caps_action.py`, `test_diff_caps_action.py`, `README.md`) with zero external `uses:` dependencies that runs `garnet diff-caps --machine` across changed `.garnet` files in pull requests, emits CommonMark-safe `$GITHUB_STEP_SUMMARY` reports and injection-safe `$GITHUB_OUTPUT` values, optionally fails CI on capability widening, and supports idempotent PR comments (`26/26` unit + live-CLI tests).
+- **Go-Style Lexical `defer` with Uncatchable `BE-F1` Trap Preservation (#639, `1b869f70`):** Added lexical `defer` statements in `def` and `@safe fn` with deterministic LIFO unwinding on normal return, early return, and rescuable errors while preserving uncatchable `RuntimeError::Trap` propagation.
+- **Ruby Syntax & Converter Upgrades (#620, #624, #626, #627):** Added Ruby paren-free trailing `.method do |x| ... end` blocks (`#624`) and `unless`/`until` control-flow sugar (`#627`); preserved Rust binary/unary/float/parenthesized expressions with precedence (`#620`); lifted Go `:=`, typed `var`, and explicit `defer` TODOs (`#626`).
+- **Security & Trust-Path Closures (#621, #625, #635, #640):**
+  - **ADR 0017 (#621, `c9705edc`):** Retired `skip_check` and proved cache-history gate invariance.
+  - **ADR 0016 (D-42) (#635, `0dd4f22d`) — Remove unlinked `garnet-suggest-llm` crate and guard `garnet-cli` dependency closure:** Removed the unlinked `garnet-suggest-llm/` workspace crate, removed it from root `Cargo.toml`, `Cargo.lock`, `/AGENTS.md` Required Contract Index, and `scripts/check-agent-contracts.py`, updated `scripts/garnet_mit_readiness_status.py` (`compiler_agent_llm_tier` lane moved to `planned` / 0.0% per ADR 0016), `F_Project_Management/GARNET_v0_5_READINESS_BASELINE.json`, `CURRENT_STATE.md`, `C_Language_Specification/GARNET_LLM_SUGGEST.md`, and `F_Project_Management/ADR/0016-models-stay-out-of-the-trust-path.md`, and added `garnet-cli/tests/adr_0016_no_model_or_http_closure.rs` proving that no crate in `garnet-cli`'s transitive `Cargo.lock` dependency closure links an HTTP client, an ML runtime, or `garnet-suggest-llm`. The separate in-language model call remains accepted as a direction, not implemented until all four ADR 0016 conditions hold.
+  - **Dependency advisories:** Bumped Studio `cookie` `0.18.1` → `0.18.3` for `RUSTSEC-2026-0594` (#625) and workspace `ed25519-dalek` to `3.0` (`curve25519-dalek 5.1.0`) for `RUSTSEC-2026-0620` (#640).
+- **Contributor Fast Lane & Community Milestone (#628, #637, #638):** Refreshed `CONTRIBUTING.md` for `v0.8.4+` with the 15-crate census and Contributor Fast Lane guide, and merged Garnet's first external community PR (`#637` by `@tony88pisa`, updating `docs/release-signing.md`).
 
 ## [0.8.4] — 2026-11-23 (tag `v0.8.4` → `6da57732`)
 
