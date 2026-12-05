@@ -5,8 +5,16 @@
   <link href="https://garnet-lang.org/releases.xml" rel="self"/>
   <link href="https://github.com/Island-Dev-Crew/garnet/releases"/>
   <id>https://garnet-lang.org/releases.xml</id>
-  <updated>2026-11-23T06:48:59Z</updated>
+  <updated>2026-12-05T16:51:06Z</updated>
   <author><name>Island Development Crew</name></author>
+  <entry>
+    <title>Garnet v0.8.5</title>
+    <id>https://github.com/Island-Dev-Crew/garnet/releases/tag/v0.8.5</id>
+    <link href="https://github.com/Island-Dev-Crew/garnet/releases/tag/v0.8.5"/>
+    <updated>2026-12-05T16:51:06Z</updated>
+    <published>2026-12-05T16:51:06Z</published>
+    <summary>v0.8.5 — Ruby paren-free trailing do/end blocks (#624), unless/until control-flow sugar (#627), Go-style lexical defer with uncatchable BE-F1 trap preservation (#639), Rust and Go converter upgrades (#620, #626), zero-dependency garnet diff-caps GitHub Action (actions/diff-caps), ADR-0017 skip_check retirement (#621), ADR-0016 D-42 zero-LLM closure (#635), RustSec updates (cookie 0.18.3, ed25519-dalek 3.0, pin-project-lite 0.2.19), and Garnet's first external community PR (#637). Ships nine CLI binaries, a CycloneDX SBOM, two host-native VSIX files, SHA256SUMS, and its GPG signature SHA256SUMS.asc. Research-grade prototype, not production-complete.</summary>
+  </entry>
   <entry>
     <title>Garnet v0.8.4</title>
     <id>https://github.com/Island-Dev-Crew/garnet/releases/tag/v0.8.4</id>
