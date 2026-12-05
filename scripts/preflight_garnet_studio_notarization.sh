@@ -185,7 +185,7 @@ else
   record "blocker" "notarytool unavailable" "xcrun notarytool --help failed" "Install/update Xcode Command Line Tools."
 fi
 
-if command_exists xcrun && (xcrun stapler validate 2>&1 || true) | grep -q 'Usage: stapler'; then
+if command_exists xcrun && grep -q 'Usage: stapler' < <(xcrun stapler validate 2>&1 || true); then
   record "pass" "stapler available" "xcrun stapler validate" "None."
 else
   record "blocker" "stapler unavailable" "xcrun stapler validate failed before path validation" "Install/update Xcode Command Line Tools."
