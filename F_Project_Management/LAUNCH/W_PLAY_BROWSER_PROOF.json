@@ -1,18 +1,18 @@
 {
   "schema": "garnet.w-play.browser-proof/1",
-  "captured_at": "2026-12-02T05:12:30.962Z",
+  "captured_at": "2026-12-04T20:33:14.605Z",
   "verdict": "pass",
-  "duration_ms": 12859,
+  "duration_ms": 7366,
   "execution": {
     "engine": "playwright-browser-page",
-    "browser": "158.0.8127.91",
+    "browser": "158.0.8127.108",
     "node_global_present": false,
     "runtime_ready": true,
     "service_workers": "blocked"
   },
   "git": {
-    "tested_commit": "0fcea992bd81297c1bd50ebffcf498cba92d1fe5",
-    "tested_tree": "a61670434875464b3c516b6664bbc752301ac40a",
+    "tested_commit": "34160450553c025d2b6749882333ab4e1b30f55f",
+    "tested_tree": "e0a564245986ca0a3bc3b401b93d2d0a7d91fe3c",
     "runtime_inputs_clean": true
   },
   "host": {
@@ -22,7 +22,7 @@
   },
   "package": {
     "schema": "garnet.playground.wasm-package/1",
-    "source_tree_sha256": "6df347661cbeff0205e2d61d1f64fd8d274729bc0dce58fd674fa44ca1ce11e0",
+    "source_tree_sha256": "fa55c2e87fee673ba96a7fc8a5d2bcd95091013b6f46e04d11ad10111f312ea3",
     "artifacts": {
       "garnet_wasm.js": {
         "bytes": 6581,
@@ -30,21 +30,21 @@
       },
       "garnet_wasm_bg.wasm": {
         "bytes": 2298955,
-        "sha256": "398adc71516a3ff9f4cfb90c7b9a384e1eb9d5e57f56098821e6b54f6d31a982"
+        "sha256": "c1ed4022bd9f9adc6da9443e44c3a2beb7a14da775376e12e7a286812482f680"
       }
     }
   },
   "runtime_inputs": {
     "schema": "garnet.w-play.runtime-inputs/1",
-    "sha256": "0e1206b370dec63c314da61c73b784c02336c368dfc3d17069b99d7009c0ee13",
+    "sha256": "fea9b6e64de670dbe709e525d6d37076b1029368430621557dc5d6f6f38a59a8",
     "files": {
       "apps/garnet-studio/package-lock.json": {
         "bytes": 44280,
-        "sha256": "9d2c42effce8f5378d81a1a4a2c463fbdbbf71846b75133fb0d45c62b3fb491d"
+        "sha256": "2a0d121b3f22987ad9116aab1740ae627330e6b9457dfa2d384ee107991a0b25"
       },
       "apps/garnet-studio/package.json": {
         "bytes": 495,
-        "sha256": "4a7f17ec5e0dcd397d5e20bafc81d5765c71aedb9d430f3ea30926ce04af1391"
+        "sha256": "408cb613a6115de62dfb1f03a323b1d94b767bbc4dc7b62fbe6b46276a9f49a1"
       },
       "docs/icons/garnet-192.png": {
         "bytes": 67820,
@@ -52,7 +52,7 @@
       },
       "docs/index.html": {
         "bytes": 17738,
-        "sha256": "3e3bf7bfe72483dfc7fa1ddb3615354735816fed94feda6abcb1585186d5d727"
+        "sha256": "9a8ffc22c09e1865d231a5a8e579ea20c2b19adf6c52b663d2d5a6fc4d668cbc"
       },
       "docs/acceptance-demo.js": {
         "bytes": 12500,
@@ -80,7 +80,7 @@
       },
       "docs/reference.html": {
         "bytes": 121793,
-        "sha256": "4b333e93f81e07e4234bfca182e552589e5958aed5571553757cb421bb12e6ce"
+        "sha256": "16fb683bb82fbf12224fc249f2fd8ae45b553268c74ee90d1abe0d94c3768142"
       },
       "docs/site-return.css": {
         "bytes": 680,
@@ -136,11 +136,11 @@
       },
       "docs/playground/pkg/garnet_wasm_bg.wasm": {
         "bytes": 2298955,
-        "sha256": "398adc71516a3ff9f4cfb90c7b9a384e1eb9d5e57f56098821e6b54f6d31a982"
+        "sha256": "c1ed4022bd9f9adc6da9443e44c3a2beb7a14da775376e12e7a286812482f680"
       },
       "docs/playground/pkg/provenance.json": {
         "bytes": 8633,
-        "sha256": "cb5e4a81d80815bcb459a860d0c7aeab9cedffd58a3572df3f7d37e421104a80"
+        "sha256": "acdd09fc31b27f7afcea46387a179957728b9d908aa87802c33baef8394b868a"
       },
       "docs/assets/dev_tools_market_growth_v2_1.png": {
         "bytes": 51317,
@@ -264,7 +264,7 @@
       },
       "docs/status.html": {
         "bytes": 22370,
-        "sha256": "561f850635d9c50cfe281aec6f0776676f3caa6884d01589d7763d6ec14d1a11"
+        "sha256": "96c8e8b1153d8ea66e83cb540f9ab70f3e3d6b3ad40bfbc4efcab0e9c2f88363"
       },
       "docs/stdlib.html": {
         "bytes": 15850,
@@ -294,8 +294,8 @@
       "declared": "^1.49.1",
       "version": "1.61.1",
       "integrity": "sha512-8nKv6+0RJSL9FE4jYOEGXnPeM/Hg12qZpmqzZjRh3qM0Y7c3z1mrOTfFLids72RDQYVh9WpLEfR5WdpNX4fkig==",
-      "package_json_sha256": "4a7f17ec5e0dcd397d5e20bafc81d5765c71aedb9d430f3ea30926ce04af1391",
-      "package_lock_sha256": "9d2c42effce8f5378d81a1a4a2c463fbdbbf71846b75133fb0d45c62b3fb491d",
+      "package_json_sha256": "408cb613a6115de62dfb1f03a323b1d94b767bbc4dc7b62fbe6b46276a9f49a1",
+      "package_lock_sha256": "2a0d121b3f22987ad9116aab1740ae627330e6b9457dfa2d384ee107991a0b25",
       "install_command": "npm ci --ignore-scripts"
     }
   },
@@ -601,7 +601,7 @@
   },
   "visual": {
     "screenshot": "ops/lane2a/evidence/30-playground-browser.png",
-    "screenshot_sha256": "f3c1bb10799f011bc55914141e650cd533feceb01388429bce8a876b80e67d12",
+    "screenshot_sha256": "950844f17f655192edd4801aa5982eeb54202ed5e5f3c81ecfe4cc7553ea4548",
     "desktop": {
       "horizontal_overflow": false,
       "runtime_state": "ready"

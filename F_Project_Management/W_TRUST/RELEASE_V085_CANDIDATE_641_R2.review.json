@@ -1,0 +1,30 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "295a1b4185e90f50796da574f805520a2dfb0056",
+  "blocking_findings": [],
+  "content_digest": "sha256:84a343700005a090a590a8102d25d9a7815f228aa417a00cb0e731347fd20b83",
+  "head_repository": "Island-Dev-Crew/garnet",
+  "head_repository_id": 1218183013,
+  "pull_request_id": 5654113098,
+  "pull_request_number": 641,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Linear succession record after RELEASE_V085_CANDIDATE_641.review.json (4d4e066a, preserved untouched). Content proof binds exact reviewed_head cb4ab9979786ed9a89341903a7856b1f76e4123a (tree c1dfb6c1de2159edc556a68ce3a0ca90107b243c) on base 295a1b4185e90f50796da574f805520a2dfb0056 and does not extend or backdate reviewed_head coverage. Full-range touched trust-kernel paths: Cargo.lock, scripts/preflight_garnet_studio_notarization.sh (content digest sha256:84a343700005a090a590a8102d25d9a7815f228aa417a00cb0e731347fd20b83). DELTA SINCE 4d4e066a / e8b72839: Replaces `(xcrun stapler validate 2>&1 || true) | grep -q 'Usage: stapler'` with `grep -q 'Usage: stapler' < <(xcrun stapler validate 2>&1 || true)` at scripts/preflight_garnet_studio_notarization.sh:188 to resolve upstream ShellCheck 0.12 SC2337 pipefail grep -q race while preserving identical availability semantics. CROSS-FAMILY SEAT: OpenAI Codex (gpt-6-astra, reasoning=xhigh, read-only) verified the full release candidate at 4d4e066a (VERDICT: CONFIRM, 0H/0M/0L) and performed focused exact-head delta verification at cb4ab9979786ed9a89341903a7856b1f76e4123a across 6 behavioral cases plus bash -n, shellcheck 0.11.0, git diff --check, and byte-identical preservation of all other 4,330 tree entries including Cargo.lock and RELEASE_V085_CANDIDATE_641.review.json -> VERDICT: CONFIRM (0H/0M/0L). AUTHORS: Every commit carries the GitHub noreply identity for IslandDevCrew (ID 275140286). MERGE AUTHORITY: This premerge record is reviewer evidence only; exact-head authenticated GitHub approval by IDC-Trust-Review (ID 306739987) and Jon's merge remain required.",
+  "review_state": "APPROVED",
+  "reviewed_head": "cb4ab9979786ed9a89341903a7856b1f76e4123a",
+  "reviewed_tree": "c1dfb6c1de2159edc556a68ce3a0ca90107b243c",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "Cargo.lock",
+    "scripts/preflight_garnet_studio_notarization.sh"
+  ],
+  "verdict": "pass"
+}

@@ -1,0 +1,29 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "295a1b4185e90f50796da574f805520a2dfb0056",
+  "blocking_findings": [],
+  "content_digest": "sha256:42c58439316e08a4a855356e32cf788768db04b06dd7bf82bf8a364f66093988",
+  "head_repository": "Island-Dev-Crew/garnet",
+  "head_repository_id": 1218183013,
+  "pull_request_id": 5654113098,
+  "pull_request_number": 641,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Content proof binds exactly reviewed_head 4d4e066ade6b01054eb56e428a6d34dbc6df1da4 (tree f28074d8654b27e5a5731d1d4042fd4abd20a054) on base 295a1b4185e90f50796da574f805520a2dfb0056 and does not extend or backdate reviewed_head coverage. Touched trust-kernel paths: Cargo.lock (content digest sha256:42c58439316e08a4a855356e32cf788768db04b06dd7bf82bf8a364f66093988). SCOPE: (1) Bumps workspace, VS Code extension, and Garnet Studio (Tauri + macOS Swift) manifests and lockfiles from 0.8.4 to 0.8.5 and updates yanked pin-project-lite 0.2.17 -> 0.2.19 across root and Studio lockfiles (in Cargo.lock, ONLY garnet-cli 0.8.4 -> 0.8.5 and pin-project-lite 0.2.17 -> 0.2.19 change; zero other dependency mutations); (2) adds zero-external-dependency composite GitHub Action actions/diff-caps ({action.yml, diff_caps_action.py, test_diff_caps_action.py, README.md}) with streaming bounded tar/zip extraction, private O_NOFOLLOW writes, exact version-token matching, bot-author-verified idempotent PR comments on strict https://api.github.com with redirects refused, and 29/29 passing tests; (3) adds curated .github/release-notes/v0.8.5.md (qualifying CLI sandbox profile generation vs reference C seccomp harness) and promotes CHANGELOG.md to 0.8.5 (release candidate); (4) rematerializes deterministic docs/playground/pkg/ WASM package (reproducible: true), refreshes docs/truth.json (2,515 passing workspace tests, 0 failed; latest_tag stays v0.8.4 until v0.8.5 is tagged), and re-records live Chromium F_Project_Management/LAUNCH/W_PLAY_BROWSER_PROOF.json + ops/lane2a/evidence/30-playground-browser.png. CROSS-FAMILY SEAT: OpenAI Codex (gpt-6-astra, reasoning=xhigh, read-only) reviewed 1b206872 (Round 1: 0H/3M/1L — tar stream bound, PR comment ownership check, exact version token, seccomp release-note qualification) and performed focused exact-head Round 2 verification at 4d4e066ade6b01054eb56e428a6d34dbc6df1da4 verifying all 4 fixes, 29/29 supplied tests + 21/21 independent boundary probes, byte-identical preservation of all other 4,327 tracked entries including Cargo.lock -> VERDICT: CONFIRM (0H/0M/0L). IMPLEMENTER CHECKS: cargo fmt --check, cargo clippy --workspace --all-targets --locked -- -D warnings, cargo test --workspace --locked (2,515 passed / 0 failed), xtask truth --check, cargo deny check (advisories/bans/licenses/sources ok), cargo audit (0 root warnings), garnet_wasm_readiness.py --gate (blockers=[]), test_garnet_playground_browser_proof.py (6/6), garnet_lane0_closeout_status.py --gate, garnet_msrv_status.py --gate, garnet_text_byte_policy_status.py --gate, check-agent-contracts.py (24/24), and actions/diff-caps/test_diff_caps_action.py (29/29) all passed. AUTHORS: Every commit carries the GitHub noreply identity for IslandDevCrew (ID 275140286). MERGE AUTHORITY: This premerge record is reviewer evidence only; exact-head authenticated GitHub approval by IDC-Trust-Review (ID 306739987) and Jon's merge remain required.",
+  "review_state": "APPROVED",
+  "reviewed_head": "4d4e066ade6b01054eb56e428a6d34dbc6df1da4",
+  "reviewed_tree": "f28074d8654b27e5a5731d1d4042fd4abd20a054",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "Cargo.lock"
+  ],
+  "verdict": "pass"
+}

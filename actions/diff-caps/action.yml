@@ -1,0 +1,89 @@
+name: Garnet Capability Diff
+description: >-
+  Review declared capability changes across .garnet files between git refs using
+  garnet diff-caps with zero external action dependencies.
+
+inputs:
+  base-ref:
+    description: >-
+      Base git ref or commit SHA to compare against. Defaults to the pull
+      request base SHA when available, otherwise HEAD~1.
+    required: false
+    default: ""
+  head-ref:
+    description: >-
+      Head git ref or commit SHA to inspect. Defaults to HEAD.
+    required: false
+    default: "HEAD"
+  paths:
+    description: >-
+      Optional newline- or whitespace-separated path prefixes or glob patterns
+      filtering which changed .garnet files are inspected.
+    required: false
+    default: ""
+  fail-on-widen:
+    description: >-
+      Exit non-zero when any .garnet file widens declared capabilities or
+      introduces a @caps(*) wildcard.
+    required: false
+    default: "true"
+  comment-pr:
+    description: >-
+      Post or update an idempotent capability summary comment on the pull
+      request. Requires an explicit github-token input.
+    required: false
+    default: "false"
+  garnet-bin:
+    description: >-
+      Path to an existing garnet executable. Takes precedence over PATH and
+      garnet-version.
+    required: false
+    default: ""
+  garnet-version:
+    description: >-
+      Optional Garnet release version (for example 0.8.4 or 0.8.5) to download
+      and SHA-256 verify when garnet-bin is empty and matching garnet is not on
+      PATH.
+    required: false
+    default: ""
+  github-token:
+    description: >-
+      Explicit GitHub token used only when comment-pr is true to post or update
+      the pull request comment.
+    required: false
+    default: ""
+
+outputs:
+  verdict:
+    description: >-
+      Aggregated capability verdict: unchanged, narrowed, widened, added,
+      removed, or error.
+    value: ${{ steps.diff-caps.outputs.verdict }}
+  widened-count:
+    description: >-
+      Number of changed .garnet files that widened declared capabilities.
+    value: ${{ steps.diff-caps.outputs.widened-count }}
+  files-checked:
+    description: >-
+      Total number of changed .garnet files inspected.
+    value: ${{ steps.diff-caps.outputs.files-checked }}
+  report-json:
+    description: >-
+      Absolute path to the generated JSON capability diff report.
+    value: ${{ steps.diff-caps.outputs.report-json }}
+
+runs:
+  using: composite
+  steps:
+    - id: diff-caps
+      shell: bash
+      env:
+        INPUT_BASE_REF: ${{ inputs.base-ref }}
+        INPUT_HEAD_REF: ${{ inputs.head-ref }}
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_FAIL_ON_WIDEN: ${{ inputs.fail-on-widen }}
+        INPUT_COMMENT_PR: ${{ inputs.comment-pr }}
+        INPUT_GARNET_BIN: ${{ inputs.garnet-bin }}
+        INPUT_GARNET_VERSION: ${{ inputs.garnet-version }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: python3 -I "${GITHUB_ACTION_PATH}/diff_caps_action.py"
