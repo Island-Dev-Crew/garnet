@@ -9,6 +9,8 @@ and runs deterministically. Proven by `scripts/garnet_idiomatic_corpus.py`.
 |---|---|
 | [`typed_errors.garnet`](typed_errors.garnet) | **Typed rescue** (S42 error policy): `rescue e: AppError` names the exception type — never a catch-all, which would draw the `check.over_catch` advisory. |
 | [`state_machine.garnet`](state_machine.garnet) | **Exhaustive `match`** over a finite enum, with **named `@caps`** on every function — no catch-all arm, no undeclared authority. |
+| [`defer_cleanup.garnet`](defer_cleanup.garnet) | **Lexical `defer`** cleanup in LIFO order, including an early return. |
+| [`unless_until_guard.garnet`](unless_until_guard.garnet) | **`unless` and `until`** for a negative guard and a deterministic retry loop. |
 
 These complement the broader example sets: the 12-domain proof matrix
 (`smoke_garnet_studio_domain_matrix.py`), the Paper-VI novel compositions
