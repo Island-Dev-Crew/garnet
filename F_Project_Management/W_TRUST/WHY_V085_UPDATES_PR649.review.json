@@ -1,0 +1,29 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "705834f43d06ce0b832aa08a6c6e6f31e0f1efa9",
+  "blocking_findings": [],
+  "content_digest": "sha256:cc29c69e39aad62418e946c1b6ae795a8af6d6c8859388ccf325960d07c1c9f8",
+  "head_repository": "Island-Dev-Crew/garnet",
+  "head_repository_id": 1218183013,
+  "pull_request_id": 5686915798,
+  "pull_request_number": 649,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Linear succession record after WHY_V085_UPDATES.review.json (acc6b147, preserved untouched). Content proof binds exact reviewed_head ea66c6648725144868ba18f12fcaa49cfcb33672 (tree 45f73f1ae230950f9ae6aa673721a7ab1ab6a392) on base 705834f43d06ce0b832aa08a6c6e6f31e0f1efa9 and does not extend or backdate reviewed_head coverage. Full-range touched trust-kernel paths: docs/why.html (content digest sha256:cc29c69e39aad62418e946c1b6ae795a8af6d6c8859388ccf325960d07c1c9f8). DELTA SINCE acc6b147: Only appended the pre-PR record F_Project_Management/W_TRUST/WHY_V085_UPDATES.review.json in ea66c664 (zero trust-kernel bytes changed; docs/why.html and all non-record bytes remain identical to Codex R3 CONFIRM acc6b147f128aae995a907e9722ee3d069f337e2, tree 68d146e052fb3663088ec6275952b31895a0a90e). PR BINDING: Binds live GitHub PR #649 (pull_request_id 5686915798) in Island-Dev-Crew/garnet (repository_id 1218183013). CROSS-FAMILY SEAT: OpenAI Codex (gpt-6-astra, reasoning=xhigh, read-only, fresh clones) verified R1 (ab155c34: 0H/5M/2L) -> R2 (d1407c12: 0H/1M/0L) -> R3 (acc6b147: VERDICT: CONFIRM, 0H/0M/0L) across Standards and Spec/Factual Accuracy, with independent Playwright QA and all local repository gates passing. AUTHORS: Every commit carries the GitHub noreply identity for IslandDevCrew (ID 275140286). MERGE AUTHORITY: This premerge record is reviewer evidence only; exact-head authenticated GitHub approval by IDC-Trust-Review (ID 306739987) at the pushed PR HEAD commit and Jon's merge remain required.",
+  "review_state": "APPROVED",
+  "reviewed_head": "ea66c6648725144868ba18f12fcaa49cfcb33672",
+  "reviewed_tree": "45f73f1ae230950f9ae6aa673721a7ab1ab6a392",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "docs/why.html"
+  ],
+  "verdict": "pass"
+}

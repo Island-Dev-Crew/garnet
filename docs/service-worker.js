@@ -1,4 +1,4 @@
-const CACHE_NAME = "garnet-web-v32";
+const CACHE_NAME = "garnet-web-v33";
 const OFFLINE_ASSETS = [
   "authority-spectrum.js?rev=20261029.2",
   "authority-spectrum.css?rev=20261029.2",

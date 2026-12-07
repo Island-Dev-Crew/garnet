@@ -1,0 +1,29 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "705834f43d06ce0b832aa08a6c6e6f31e0f1efa9",
+  "blocking_findings": [],
+  "content_digest": "sha256:cc29c69e39aad62418e946c1b6ae795a8af6d6c8859388ccf325960d07c1c9f8",
+  "head_repository": "Island-Dev-Crew/garnet",
+  "head_repository_id": 1218183013,
+  "pull_request_id": 1,
+  "pull_request_number": 1,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Content proof binds exact reviewed_head acc6b147f128aae995a907e9722ee3d069f337e2 (tree 68d146e052fb3663088ec6275952b31895a0a90e) on base 705834f43d06ce0b832aa08a6c6e6f31e0f1efa9 and does not extend or backdate reviewed_head coverage. Full-range touched trust-kernel paths: docs/why.html (content digest sha256:cc29c69e39aad62418e946c1b6ae795a8af6d6c8859388ccf325960d07c1c9f8). Non-trust-kernel companion files in range: docs/service-worker.js (cache garnet-web-v32 -> garnet-web-v33), F_Project_Management/LAUNCH/W_PLAY_BROWSER_PROOF.json, and ops/lane2a/evidence/30-playground-browser.png. CHANGES: Updates docs/why.html from v0.8.3 (July 2026) to verified v0.8.5 (2026-12-05, main 705834f4) with seven recomputable v0.8.5 upgrades (P-WHY-01..P-WHY-07), preserving the two pinned Gate-1 enforced claim hashes, all four canonical scope snippets, embedded-shell compatibility, zero external requests, and live Chromium W-PLAY browser proof (58 committed local requests, 0 external). CROSS-FAMILY SEAT: OpenAI Codex (gpt-6-astra, reasoning=xhigh, read-only, fresh local clones) audited three full rounds: R1 on ab155c34 -> VERDICT: REJECT (0H/5M/2L: S1 static call-graph & O(1)-stack scope, S2 14 attachments vs 10 GPG-signed SHA256SUMS payloads & gpg prerequisite, F1 untracked pilot replaced by tracked Paper VI + Studio Matrix + Idiomatic Corpus harnesses, F2 actions/diff-caps aggregate/new-wildcard gating boundaries, F3 runnable standalone defer example, F4 minimal read-only Action workflow, F5 test vs linker phrasing); R2 on d1407c12 -> VERDICT: REJECT (0H/1M/0L: Exp 6 BLAKE3 demo vs actor.reload_signed wording); R3 on acc6b147f128aae995a907e9722ee3d069f337e2 -> VERDICT: CONFIRM (0H/0M/0L) across Standards and Spec/Factual Accuracy, with all 7 local gates passing and both Garnet snippets executed via committed WASM. PRE-PR PLACEHOLDER NOTE: pull_request_number (1) and pull_request_id (1) are pre-PR positive-integer schema placeholders awaiting Jon's gh pr create; after PR creation, append a linear succession record binding the real GitHub PR number/id and collect exact-head authenticated GitHub approval by IDC-Trust-Review (ID 306739987). Jon's merge remains required.",
+  "review_state": "APPROVED",
+  "reviewed_head": "acc6b147f128aae995a907e9722ee3d069f337e2",
+  "reviewed_tree": "68d146e052fb3663088ec6275952b31895a0a90e",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "docs/why.html"
+  ],
+  "verdict": "pass"
+}
