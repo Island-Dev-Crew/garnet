@@ -1,8 +1,8 @@
 {
   "schema": "garnet.w-play.browser-proof/1",
-  "captured_at": "2026-12-05T17:19:36.631Z",
+  "captured_at": "2026-12-07T02:46:51.951Z",
   "verdict": "pass",
-  "duration_ms": 7528,
+  "duration_ms": 7855,
   "execution": {
     "engine": "playwright-browser-page",
     "browser": "158.0.8127.108",
@@ -11,14 +11,14 @@
     "service_workers": "blocked"
   },
   "git": {
-    "tested_commit": "6bc18ec5884d13345a0a672108f73d5c887d5304",
-    "tested_tree": "c23e7d8b2b0c3fc358db3a330b17469a0d5ec0a5",
+    "tested_commit": "42eaf341a3305f10702d17fded11b301f82c774e",
+    "tested_tree": "2521d519451f7816f1f29062999033c193516dfe",
     "runtime_inputs_clean": true
   },
   "host": {
     "os": "darwin",
     "arch": "arm64",
-    "node": "v22.22.2"
+    "node": "v22.22.3"
   },
   "package": {
     "schema": "garnet.playground.wasm-package/1",
@@ -36,7 +36,7 @@
   },
   "runtime_inputs": {
     "schema": "garnet.w-play.runtime-inputs/1",
-    "sha256": "51a4f06ed3dca1dbf9a7a16efd05fc35f78736c1d8b60479a4ad6a7c67b9a0d8",
+    "sha256": "5309d29c9e0bf63a20b25fd1ff0b947ba0c44bbbb02dca0499a5ee505c15b31c",
     "files": {
       "apps/garnet-studio/package-lock.json": {
         "bytes": 44280,
@@ -116,7 +116,7 @@
       },
       "docs/service-worker.js": {
         "bytes": 3832,
-        "sha256": "c10538e31c0b1271806ed51ec10b75266e88452f274d85d764c2a4cb1a629797"
+        "sha256": "2f0ddd2a7f67900dd5835148f1c3f1b3860db20b3e959e956974f311f29e5b28"
       },
       "docs/playground.html": {
         "bytes": 14738,
@@ -275,8 +275,8 @@
         "sha256": "e2b5d735a021ebf991cc70f194b2091ccda3b5065e1bc78b9fae5c40cd252fe6"
       },
       "docs/why.html": {
-        "bytes": 67460,
-        "sha256": "70315fd118aea20e0a429a23949d79c5bf5981979986c321372b4f4852dc8a2b"
+        "bytes": 93381,
+        "sha256": "d3ed6b4f9a6688a77a848e73fa4a27d4ded54ec650c32915e9b15cf004d6b5d3"
       },
       "scripts/smoke_garnet_playground_browser.mjs": {
         "bytes": 23073,
@@ -534,7 +534,7 @@
       "old_cache_retired": true,
       "cached": [
         {
-          "name": "garnet-web-v32",
+          "name": "garnet-web-v33",
           "paths": [
             "/authority-spectrum.js",
             "/authority-spectrum.css",
@@ -601,7 +601,7 @@
   },
   "visual": {
     "screenshot": "ops/lane2a/evidence/30-playground-browser.png",
-    "screenshot_sha256": "950844f17f655192edd4801aa5982eeb54202ed5e5f3c81ecfe4cc7553ea4548",
+    "screenshot_sha256": "89d9c4e68a3089a2b05da04b40231cb20b45c5466aff2126ec4425c6035ebdf2",
     "desktop": {
       "horizontal_overflow": false,
       "runtime_state": "ready"
