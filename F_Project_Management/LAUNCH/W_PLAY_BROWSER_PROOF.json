@@ -1,8 +1,8 @@
 {
   "schema": "garnet.w-play.browser-proof/1",
-  "captured_at": "2026-12-07T02:46:51.951Z",
+  "captured_at": "2026-12-07T03:01:28.041Z",
   "verdict": "pass",
-  "duration_ms": 7855,
+  "duration_ms": 8007,
   "execution": {
     "engine": "playwright-browser-page",
     "browser": "158.0.8127.108",
@@ -11,8 +11,8 @@
     "service_workers": "blocked"
   },
   "git": {
-    "tested_commit": "42eaf341a3305f10702d17fded11b301f82c774e",
-    "tested_tree": "2521d519451f7816f1f29062999033c193516dfe",
+    "tested_commit": "2777cd7f866270266264578bd8f9d29ade214959",
+    "tested_tree": "57779a10b1abbb4a2df938603048612e7e38adb5",
     "runtime_inputs_clean": true
   },
   "host": {
@@ -36,7 +36,7 @@
   },
   "runtime_inputs": {
     "schema": "garnet.w-play.runtime-inputs/1",
-    "sha256": "5309d29c9e0bf63a20b25fd1ff0b947ba0c44bbbb02dca0499a5ee505c15b31c",
+    "sha256": "2c0f4f6e9551342578ec55db971133e27b09cc6358bc8a3cbb6a31e3b8b9d31d",
     "files": {
       "apps/garnet-studio/package-lock.json": {
         "bytes": 44280,
@@ -275,8 +275,8 @@
         "sha256": "e2b5d735a021ebf991cc70f194b2091ccda3b5065e1bc78b9fae5c40cd252fe6"
       },
       "docs/why.html": {
-        "bytes": 93381,
-        "sha256": "d3ed6b4f9a6688a77a848e73fa4a27d4ded54ec650c32915e9b15cf004d6b5d3"
+        "bytes": 96313,
+        "sha256": "fa44a30569565e7ce3590d9c8bef4497863e32976ee5c7f2d22ced0153a40d4a"
       },
       "scripts/smoke_garnet_playground_browser.mjs": {
         "bytes": 23073,
