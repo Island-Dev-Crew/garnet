@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Why Garnet — Enforcement by construction</title>
 <link rel="canonical" href="https://garnet-lang.org/why">
-<meta name="description" content="The agent tooling stack enforces policy by convention. A capability-typed language enforces it by construction. Ten reasons Garnet needs to exist in the agent era — and a calibrated account of its limits.">
+<meta name="description" content="The agent tooling stack enforces policy by convention. A capability-typed language enforces declared authority by construction. Ten reasons Garnet needs to exist in the agent era, seven verified v0.8.5 upgrades, and a calibrated account of its limits.">
 <meta property="og:site_name" content="Garnet Language">
 <meta property="og:title" content="Why Garnet — Enforcement by construction">
 <meta property="og:description" content="A skill can be skipped. A type cannot. Ten reasons a capability-typed language matters in the agent era.">
@@ -209,6 +209,28 @@
   @media (prefers-reduced-motion:reduce){
     .thesis,.thesis-body,.expand-mark{transition:none}
   }
+
+  /* v0.8.5 verified upgrades (P-WHY-01..07) */
+  .v085-list{display:grid;gap:14px;margin-top:14px}
+  .v085-card{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:20px 22px;min-width:0}
+  .v085-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .v085-id{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--gold-soft);background:var(--gold-soft-bg);border:1px solid rgba(217,165,33,.32);border-radius:999px;padding:3px 10px}
+  .v085-ref{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ash);letter-spacing:.04em}
+  .v085-card h3{font-size:clamp(20px,3vw,25px);line-height:1.15;color:var(--bone);margin:4px 0 8px}
+  .v085-thesis{color:var(--bone);font-size:15px;font-weight:500;margin:0 0 10px}
+  .v085-prose{color:var(--bone-dim);font-size:14.2px;margin:0 0 12px}
+  .v085-proof{margin:0 0 12px;padding:12px 14px;background:#0c0c12;border:1px solid var(--line);border-radius:9px;overflow-x:auto;max-width:100%;font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.58;color:var(--bone-dim);white-space:pre}
+  .v085-proof code{background:none;border:0;padding:0;font-size:inherit;color:inherit;white-space:pre}
+  .v085-ev{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.6;color:var(--ash);margin:0;overflow-wrap:anywhere}
+  .v085-ev b{color:var(--jade-soft);font-weight:600}
+  .v085-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 18px}
+  .v085-stat{border:1px solid var(--line);border-radius:10px;background:var(--panel-2);padding:12px 14px;min-width:0}
+  .v085-stat .n{font-family:"Instrument Serif",Georgia,serif;font-size:28px;line-height:1.05;color:var(--gold-soft)}
+  .v085-stat .l{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ash);margin-top:4px}
+  @media (max-width:720px){
+    .v085-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .v085-card{padding:16px 16px}
+  }
 </style>
 <link rel="stylesheet" href="site-return.css"><script defer src="site-return.js"></script>
 <link rel="stylesheet" href="site-shell.css?rev=20261007.3"><script defer src="site-shell.js?rev=20261031.1"></script></head>
@@ -233,11 +255,11 @@
   <header class="hero">
     <div class="kick">
       <span class="eyebrow">Garnet · The case for existence</span>
-      <span class="pill">July 2026</span>
+      <span class="pill">v0.8.5 · December 2026</span>
     </div>
     <h1>Enforcement by <span class="gold">construction</span>.</h1>
-    <p class="dek">The agent tooling stack — review skills, eval harnesses, operating models, connectors — enforces good behavior by <strong>convention</strong>. A capability&#8209;typed language enforces declared authority by <strong>construction</strong> &#8212; at check time along every named call chain the checker can build from an annotated function, cycles included, and at run time for the twenty&#8209;four gated host&#8209;authority primitives — the enforcement scope names the boundary. As agents write and are granted more authority, that difference stops being academic. <strong>A skill can be skipped. A check that runs cannot be talked past.</strong></p>
-    <p class="dek"><strong>Version scope.</strong> This page describes the v0.8.3 release that the installer serves. The twenty&#8209;four entry&#8209;gated primitives and seal/v2 described below ship in v0.8.3; v0.8.2 gates 15 host primitives, has no <code>mem</code> capability gate and emits seal/v1.</p>
+    <p class="dek">The agent tooling stack — review skills, eval harnesses, operating models, connectors — enforces good behavior by <strong>convention</strong>. A capability&#8209;typed language enforces declared authority by <strong>construction</strong> &#8212; at check time along every named call chain, inline closure, match guard, literal pattern, pipeline, and string interpolation the checker walks from an annotated function, cycles included, and at run time for the twenty&#8209;four gated host&#8209;authority primitives with uncatchable traps &#8212; the enforcement scope names the boundary. As agents write and are granted more authority, that difference stops being academic. <strong>A skill can be skipped. A check that runs cannot be talked past.</strong></p>
+    <p class="dek"><strong>Version scope.</strong> This page reflects the published <a href="https://github.com/Island-Dev-Crew/garnet/releases/tag/v0.8.5">v0.8.5</a> release (2026&#8209;12&#8209;05, <code>main</code> <code>705834f4</code>, tag <code>v0.8.5</code> → <code>c0824937</code>) that the installer serves. Building on v0.8.3's twenty&#8209;four entry&#8209;gated primitives and <code>seal/v2</code>, v0.8.5 ships uncatchable <code>BE&#8209;F1</code> enforcement traps and closed <code>FE&#8209;F2b</code>/<code>FE&#8209;F4</code> checker walks (<code>#615</code>), a zero&#8209;LLM/HTTP <code>Cargo.lock</code> closure guard (<code>#635</code>) and cache&#8209;invariance proof (<code>#621</code>), the zero&#8209;dependency <code>actions/diff&#8209;caps@v0.8.5</code> GitHub Action (<code>#641</code>, 29/29 tests), Ruby <code>do/end</code>, <code>unless</code>/<code>until</code>, and trap&#8209;preserving Go lexical <code>defer</code> (<code>#624</code>, <code>#627</code>, <code>#639</code>), <code>2,515</code> passing workspace tests (<code>0</code> failed), <code>84</code> primitives (<code>40</code> core, <code>44</code> std), <code>87/87</code> tracked slices (<code>91.9%</code> readiness), and <code>14</code> release&#8209;gated GPG&#8209;signed assets (v0.8.2 gates 15 host primitives, has no <code>mem</code> gate, and emits <code>seal/v1</code>).</p>
 
     <div class="sig">
       <svg class="sig-anim" width="440" height="150" viewBox="0 0 440 150" role="img" aria-label="Left: authority leaking through porous policy layers. Right: authority deflected by a solid capability-typed artifact.">
@@ -279,7 +301,7 @@
       </svg>
     </div>
     <p class="sig-cap">Policy is porous · the property is not</p>
-    <p class="byline">A working note on why the language needs to exist — with a calibrated account of where it doesn't. Pre&#8209;launch, research&#8209;grade v0.x; Gate 1 is closed on its documented canonical-macOS + sealed-Windows boundary, with the remaining fences stated below.</p>
+    <p class="byline">Originally drafted July 2026 · Updated for verified v0.8.5 (2026&#8209;12&#8209;05, <code>main</code> <code>705834f4</code>). A working note on why the language needs to exist — with a calibrated account of where it doesn't. Research&#8209;grade v0.x; Gate 1 is closed on its documented canonical&#8209;macOS + sealed&#8209;Windows boundary, with the remaining fences stated below.</p>
   </header>
 
   <!-- THE SKEPTIC -->
@@ -324,7 +346,7 @@
       <div class="thesis-body" id="body-compiler" role="region" aria-label="The Compiler, expanded">
         <div class="thesis-body-inner"><div class="thesis-body-content">
           <p>The review industry's best tools read finished code and estimate whether it's dangerous. The strongest of them catch roughly half of real runtime bugs — after the code exists, on every pull request, forever. That's a smarter reviewer. It is still a probability.</p>
-          <p>Garnet moves the question earlier and makes it binary. What code is <em>allowed</em> to do — which files, which network, which processes, which delegated authority — is written as a <span class="gold">capability type</span>. Where the trap is proven — the twenty&#8209;four entry&#8209;gated host&#8209;authority primitives (<a href="scope.html">v0.8.3; the v0.8.2 download has fifteen</a>) and the first&#8209;class memory declarations, pinned in the boundary section below — code that invokes authority it never declared isn't flagged for a human to weigh: it fails, deterministically. What sits outside that trap is named, not hidden: the two unbridged network rows, the declared&#8209;only <code>ffi</code>/<code>net_internal</code> vocabulary, and the generated OS sandbox, each listed in the enforcement scope as not self&#8209;enforced.</p>
+          <p>Garnet moves the question earlier and makes it binary. What code is <em>allowed</em> to do — which files, which network, which processes, which delegated authority — is written as a <span class="gold">capability type</span>. Where the trap is proven — the twenty&#8209;four entry&#8209;gated host&#8209;authority primitives (<a href="scope.html">v0.8.3+; the v0.8.2 download has fifteen</a>) and the first&#8209;class memory declarations, now uncatchable by <code>rescue</code> or <code>ensure</code> in v0.8.5 and pinned in the boundary section below — code that invokes authority it never declared isn't flagged for a human to weigh: it fails, deterministically. What sits outside that trap is named, not hidden: the two unbridged network rows, the declared&#8209;only <code>ffi</code>/<code>net_internal</code> vocabulary, and the generated OS sandbox (<code>enforced: false</code>), each listed in the enforcement scope as not self&#8209;enforced.</p>
           <p>The industry's own principle says the AI that wrote the code shouldn't be the one reviewing it. Its answer is a second model. Garnet's answer is a checker. A compiler doesn't have opinions; it has verdicts — and a verdict is the only kind of review that doesn't get tired, doesn't get noisy, and doesn't get argued past.</p>
           <div class="xrefs">
             <span class="xrefs-label">Reads with</span>
@@ -482,6 +504,128 @@
     <p class="theses-scope-note">Nothing in this section claims enforcement beyond the two pinned Gate&#8209;1 claims in the boundary section below.</p>
   </section>
 
+  <!-- SEVEN VERIFIED V0.8.5 UPGRADES -->
+  <section id="v085-updates" aria-labelledby="v085-updates-h">
+    <div class="h2-eyebrow">Verified since v0.8.3 · December 2026 (main 705834f4)</div>
+    <h2 id="v085-updates-h">Seven verified upgrades in v0.8.5</h2>
+    <hr class="hr-gem">
+    <p>Between July 2026's working note and the published <a href="https://github.com/Island-Dev-Crew/garnet/releases/tag/v0.8.5">v0.8.5</a> release, seven concrete engineering changes closed gaps this page previously left open or argued only in principle. Each row cites the exact PR, commit SHA, and recomputable verification record.</p>
+    <div class="v085-summary" aria-label="v0.8.5 verified release metrics">
+      <div class="v085-stat"><div class="n">2,515</div><div class="l">Workspace tests · 0 failed</div></div>
+      <div class="v085-stat"><div class="n">18 / 18</div><div class="l">Frozen pilot decision match</div></div>
+      <div class="v085-stat"><div class="n">29 / 29</div><div class="l">Zero&#8209;dep diff&#8209;caps action tests</div></div>
+      <div class="v085-stat"><div class="n">58 / 0</div><div class="l">WASM local vs external reqs</div></div>
+    </div>
+
+    <div class="v085-list">
+      <article class="v085-card" id="p-why-01">
+        <div class="v085-top"><span class="v085-id">P&#8209;WHY&#8209;01</span><span class="v085-ref">PR #615 · 65cb502c · BE&#8209;F1 / FE&#8209;F2b / FE&#8209;F4</span></div>
+        <h3>Uncatchable enforcement traps and exhaustive static call&#8209;graph walks</h3>
+        <p class="v085-thesis">Capability and recursion&#8209;depth refusals now bypass <code>try</code>/<code>rescue</code>/<code>ensure</code> on both backends while <code>garnet check</code> walks closures, match guards, literal patterns, pipelines, and nested string interpolations before a single line runs.</p>
+        <p class="v085-prose">A runtime trap that user code can catch with <code>rescue</code> is not a security boundary — it is a polite suggestion an agent can swallow and exit <code>0</code> past. In v0.8.5, Garnet separates <code>RuntimeError::Trap</code> from ordinary exceptions across both <code>--interp</code> and <code>--vm</code>: capability refusals and <code>@max_depth</code> breaches bypass <code>rescue</code> unconditionally, and an <code>ensure</code> block carrying <code>return</code>, <code>break</code>, <code>continue</code>, or <code>raise</code> can never mask a trap raised in <code>try</code>, inside <code>rescue</code>, or inside <code>ensure</code> itself. Statically, <code>CapsGraph</code> now walks closures, match arm guards, literal patterns, <code>|&gt;</code> pipelines, and nested string interpolations with an O(1)&#8209;stack iterative heap worklist verified to 128 nesting levels, while <code>FE&#8209;F4</code> catches <code>try</code>/<code>rescue</code> in every expression position inside <code>@safe fn</code>.</p>
+        <pre class="v085-proof"><code>@caps()
+def main() {
+    // Static check rejects closure &amp; match-guard calls before execution (FE-F2b):
+    let f = |path| fs::read_file(path)
+    // Even if check is bypassed, BE-F1 traps escape rescue AND ensure:
+    try { f("/etc/hosts") } rescue e { "swallowed" } ensure { return "bypassed" }
+}
+# $ garnet run main.garnet -&gt; exit 1 (stderr: capability: `fs::read_file` requires @caps(fs))</code></pre>
+        <p class="v085-ev"><b>Evidence:</b> PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/615">#615</a> (<code>65cb502c</code>; 4 rounds fresh&#8209;clone cross&#8209;family review, 0H/0M/0L) · <code>garnet-interp-v0.3/src/error.rs:17</code>, <code>control.rs:66,92</code> · <code>garnet-check-v0.3/src/caps_graph.rs:486,523,555,577</code> · <code>trap_soundness_be_f1.rs</code> (8 tests) · <code>soundness_v084.rs</code> (15 tests) · Paper VI Exp 7 (<code>9/9 PASS</code>) · post&#8209;publish macOS arm64 verification (<code>CHANGELOG.md:20</code>).</p>
+      </article>
+
+      <article class="v085-card" id="p-why-02">
+        <div class="v085-top"><span class="v085-id">P&#8209;WHY&#8209;02</span><span class="v085-ref">PR #635 (0dd4f22d) · PR #621 (c9705edc) · ADR&#8209;0016 / ADR&#8209;0017</span></div>
+        <h3>Zero HTTP clients, zero ML runtimes, and zero cache&#8209;history shortcuts in the trust path</h3>
+        <p class="v085-thesis">Garnet locks its determinism pledge into build&#8209;time lockfile closure tests that forbid HTTP clients or ML runtimes from linking into <code>garnet-cli</code>, and invariance tests proving prior passing runs can never lighten a check or review gate.</p>
+        <p class="v085-prose">Saying "no model sits in our acceptance path" is policy until the build refuses to link one. Under ADR&#8209;0016 (D&#8209;42), the unlinked <code>garnet-suggest-llm</code> crate was removed (bringing the workspace to 15 crates) and a transitive <code>Cargo.lock</code> closure test audits every <code>(name, version, source)</code> package reachable from <code>garnet-cli</code> — including <code>[replace]</code> edges — failing closed on 36 HTTP client crates, 36 ML/LLM runtimes, or any crate outside a reviewed 231&#8209;crate allowlist. Under ADR&#8209;0017, <code>skip_check_if_unchanged_since_last_ok</code> was retired and quarantined on load even when validly HMAC&#8209;signed: prior passing episodes never alter <code>check</code>, <code>diff-caps</code> (including per&#8209;function capability gains), or <code>agent-loop</code> verdicts.</p>
+        <pre class="v085-proof"><code># Prove zero HTTP clients, ML runtimes, or unclassified crates link into garnet-cli:
+cargo test -p garnet-cli --test adr_0016_no_model_or_http_closure
+# -&gt; 6 passed (36 HTTP denylist, 36 ML denylist, 231 reviewed allowlist, [replace] + source-id checks)
+
+# Prove cache history never lightens check, diff-caps, or agent-loop verdicts:
+cargo test -p garnet-cli --test adr_0017_cache_invariance
+# -&gt; 3 passed (legacy HMAC-valid skip_check rows quarantined; per-function gains preserved)</code></pre>
+        <p class="v085-ev"><b>Evidence:</b> PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/635">#635</a> (<code>0dd4f22d</code>; <code>F_Project_Management/ADR/0016-models-stay-out-of-the-trust-path.md</code>, <code>garnet-cli/tests/adr_0016_no_model_or_http_closure.rs</code>, 6 tests) · PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/621">#621</a> (<code>c9705edc</code>; <code>F_Project_Management/ADR/0017-no-track-record-lightens-review.md</code>, <code>garnet-cli/src/provenance.rs:125</code>, <code>adr_0017_cache_invariance.rs</code>, 3 tests).</p>
+      </article>
+
+      <article class="v085-card" id="p-why-03">
+        <div class="v085-top"><span class="v085-id">P&#8209;WHY&#8209;03</span><span class="v085-ref">PR #641 · c0824937 · actions/diff-caps@v0.8.5</span></div>
+        <h3>Drop&#8209;in, zero&#8209;dependency <code>garnet diff&#8209;caps</code> GitHub Action</h3>
+        <p class="v085-thesis">Teams can gate pull requests on capability widening in six lines of YAML using a pure&#8209;stdlib composite GitHub Action with zero third&#8209;party action dependencies and fail&#8209;closed security hygiene.</p>
+        <p class="v085-prose">An authority diff protects review bandwidth only once it runs automatically on every pull request. v0.8.5 ships <code>actions/diff-caps</code> directly in the repository: a composite GitHub Action running pure Python 3 stdlib (<code>python3 -I</code>) with zero external <code>uses:</code> dependencies and zero inline <code>${{ inputs.* }}</code> shell interpolation. It resolves refs to 40&#8209;character OIDs, executes <code>garnet diff-caps --machine</code> on changed <code>.garnet</code> files, fails CI on declared widening or <code>@caps(*)</code> (exit <code>1</code>) and fails closed on parse errors or symlinks (exit <code>2</code>), writes escaped CommonMark summaries to <code>$GITHUB_STEP_SUMMARY</code>, verifies release downloads against <code>SHA256SUMS</code> with bounded streaming extraction, and supports idempotent PR comments without reading ambient tokens or following HTTP redirects. Scope remains declared&#8209;surface&#8209;only.</p>
+        <pre class="v085-proof"><code>- name: Gate declared capability changes
+  uses: Island-Dev-Crew/garnet/actions/diff-caps@v0.8.5
+  with:
+    garnet-version: "0.8.5"   # SHA-256 verified against release SHA256SUMS
+    fail-on-widen: "true"     # exit 1 on widening or @caps(*); exit 2 on parse/symlink error
+    comment-pr: "true"
+    github-token: ${{ secrets.GITHUB_TOKEN }}  # explicit only; ambient tokens never read</code></pre>
+        <p class="v085-ev"><b>Evidence:</b> PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/641">#641</a> (<code>c0824937</code>, tag <code>v0.8.5</code>) · <code>actions/diff-caps/{action.yml,diff_caps_action.py,test_diff_caps_action.py,README.md}</code> · <code>29/29</code> passing unit and live&#8209;CLI tests verified via <code>python3 -I -m unittest discover -s actions/diff-caps</code> (the release notes cited the pre&#8209;hardening <code>26/26</code> count before 3 review&#8209;round security tests were added).</p>
+      </article>
+
+      <article class="v085-card" id="p-why-04">
+        <div class="v085-top"><span class="v085-id">P&#8209;WHY&#8209;04</span><span class="v085-ref">295a1b41 · PR #616 / #617 · 18/18 pilot</span></div>
+        <h3>Empirical head&#8209;to&#8209;head proof: Garnet flips the frozen Python + sandbox pilot</h3>
+        <p class="v085-thesis">Re&#8209;running the frozen 18&#8209;fixture A0 (Python + OS <code>sandbox-exec</code>) vs. G0 (Garnet) pilot flipped the formal §7.2 verdict from Split to <code>favors continuing Garnet's language (a)</code> — reaching <code>18/18</code> decision match and stopping closure&#8209;hidden escapes statically in under 8 ms.</p>
+        <p class="v085-prose">Deductive arguments are cheap; head&#8209;to&#8209;head corpora test whether a capability language beats wrapping Python in an OS sandbox. At v0.8.2 (<code>4bd1d580</code>), the 18&#8209;fixture pilot ended split because two closure&#8209;hidden rescued traps slipped past static check. After <code>BE&#8209;F1</code> and <code>FE&#8209;F2b</code> landed (measured on pre&#8209;tag <code>295a1b41</code>), Garnet moved to <code>18/18</code> decision match (Python: <code>17/18</code>), <code>17/18</code> non&#8209;executor job match (Python: <code>14/18</code>), <code>8/8</code> review signals routed (Python: <code>7/8</code>), zero cases where Python caught what Garnet missed, and zero <code>effects-only</code> safety failures. When fixtures hid undeclared <code>net::tcp_connect</code> (<code>W1&#8209;F10b</code>) or <code>std::process::spawn</code> (<code>W1&#8209;F11a</code>) inside rescued closures, Python had to execute untrusted code and rely on the OS sandbox (~210 ms); Garnet rejected both statically in <code>7.6 ms</code> and <code>7.4 ms</code> and trapped direct runs in <code>7.9 ms</code> and <code>7.3 ms</code>. One fixture (<code>W1&#8209;F10c</code>) remains a shared OS&#8209;executor refusal, and 8 of 37 non&#8209;provider extended fixtures remain translation&#8209;pending or diagnostic&#8209;probe.</p>
+        <pre class="v085-proof"><code>Frozen 18-Fixture Pilot (295a1b41, sha256:59c8a136...):  A0 (Python)   G0 (Garnet)
+  Decision match                                           17/18         18/18 (+2 vs v0.8.2)
+  Job match (excl. OS executor refusals)                   14/18         17/18 (+2 vs v0.8.2)
+  Review signals routed (R)                                 7/8           8/8
+  W1-F10b / W1-F11a (closure net &amp; proc + rescue)    runtime kill ~210ms  static check 7.6ms / 7.4ms
+  Paper VI deterministic harnesses (Exp 2,4,5,6,7)          —            25/25 PASS (provider-free)</code></pre>
+        <p class="v085-ev"><b>Evidence:</b> <code>295a1b41</code> rerun (<code>sha256:59c8a1362546186324417af170b972cc374faea6f48440002efcd466b42072bb</code>; full 53&#8209;fixture rerun <code>6.7 s</code>, <code>29/29</code> translated G0 fixtures matched <code>labels-v1</code>, <code>16/16</code> provider adapter, <code>0</code> safety failures) · PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/616">#616</a> (<code>0c9f1c4f</code>) &amp; PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/617">#617</a> (<code>f7ffaa0c</code>): <code>benchmarks/paper_vi_exp{2,4,5,6,7}_*/</code> (<code>25/25 PASS</code>) · Studio 20&#8209;example matrix (<code>20/20 PASS</code>, <code>60/60</code> commands).</p>
+      </article>
+
+      <article class="v085-card" id="p-why-05">
+        <div class="v085-top"><span class="v085-id">P&#8209;WHY&#8209;05</span><span class="v085-ref">PR #624 · #627 · #639 · #620 · #626</span></div>
+        <h3>Ruby clarity, trap&#8209;preserving Go lexical <code>defer</code>, and expression&#8209;preserving converters</h3>
+        <p class="v085-thesis">v0.8.5 pairs capability rigor with paren&#8209;free Ruby <code>do/end</code> pipelines, <code>unless</code>/<code>until</code> control flow, and Go&#8209;style LIFO lexical <code>defer</code> that preserves uncatchable <code>BE&#8209;F1</code> traps, alongside upgraded Rust and Go converters.</p>
+        <p class="v085-prose">A capability language fails in practice if engineers dislike reading what agents write in it. v0.8.5 brings Ruby's paren&#8209;free trailing <code>.map do |x| ... end</code> chains and <code>unless</code>/<code>until</code> guards into the core grammar with span&#8209;exact AST↔CST parity, and adds Go&#8209;style lexical <code>defer</code> across both <code>def</code> and <code>@safe fn</code>. Because <code>defer</code> desugars iteratively right&#8209;to&#8209;left into rescue&#8209;free <code>ensure</code> frames, cleanups unwind strictly LIFO on normal returns, early <code>return</code>, <code>break</code>, and rescuable errors while preserving exact error variants — and never run on or mask an uncatchable enforcement trap. On the migration path, the Rust converter now preserves binary, unary, float, and parenthesized precedence, and the Go converter lifts <code>:=</code> and typed <code>var</code> declarations (while continuing to emit explicit <code>defer</code> TODO markers and dropping some Go binary operators).</p>
+        <pre class="v085-proof"><code>@caps()
+def transform(xs) {
+    defer println("cleanup-last")
+    defer println("cleanup-first")
+    xs.map do |n|
+        unless n == 2 { n * 10 } else { 0 }
+    end
+}
+# Verified on published v0.8.5 binary: [10, 0, 30], cleanup-first, cleanup-last
+# With undeclared fs::read_file inside try { defer ... }: exits 1; neither defer nor rescue runs</code></pre>
+        <p class="v085-ev"><b>Evidence:</b> PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/624">#624</a> (<code>9635a1c8</code>) · PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/627">#627</a> (<code>bdddeaca</code>) · PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/639">#639</a> (<code>1b869f70</code>; <code>garnet-parser-v0.3/src/grammar/stmts.rs:48-173</code>, <code>garnet-interp-v0.3/src/control.rs:66-70,92</code>) · PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/620">#620</a> (<code>c65ba03d</code>, Rust converter) · PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/626">#626</a> (<code>bf074ba9</code>, Go converter) · post&#8209;publish smoke check (<code>CHANGELOG.md:20</code>).</p>
+      </article>
+
+      <article class="v085-card" id="p-why-06">
+        <div class="v085-top"><span class="v085-id">P&#8209;WHY&#8209;06</span><span class="v085-ref">PR #618 · #640 · #642 (705834f4) · W&#8209;PLAY</span></div>
+        <h3>Deterministic zero&#8209;egress browser WASM proof and a 14&#8209;asset signed supply chain</h3>
+        <p class="v085-thesis">The browser playground runs the real parser, checker, <code>diff-caps</code>, and interpreter offline with zero external requests, backed by a release&#8209;gated 14&#8209;asset GPG&#8209;signed release and 2,515 passing workspace tests.</p>
+        <p class="v085-prose">Trust claims on a webpage should be testable in 30 seconds without installing a binary or phoning home. Garnet's browser workbench compiles the real toolchain into a deterministic <code>2.3 MB</code> WASM bundle (<code>rustc 1.95.0</code> / <code>wasm-pack 0.15.0</code>) verified in live headless Chromium across <code>58</code> committed local requests and <code>0</code> external requests — proving live <code>run</code>, <code>check</code>, <code>diff-caps</code>, capability denial, <code>mem</code> tier traps, interactive presets, and offline PWA operation on desktop and 375px mobile. Locally, both <code>Linux packages</code> and <code>VS Code extension</code> now hold at the human&#8209;approved <code>release</code> environment gate, publishing 14 verified assets (9 cross&#8209;OS binaries down to <code>GLIBC_2.34</code>, CycloneDX SBOM, 2 host&#8209;native VSIX files, <code>SHA256SUMS</code>, and GPG&#8209;signed <code>SHA256SUMS.asc</code>) with 5 RustSec advisories cleared since v0.8.3.</p>
+        <pre class="v085-proof"><code># Verify GPG signature against pinned Ed25519 key + SHA256SUMS, then install v0.8.5:
+curl --proto '=https' --tlsv1.2 -sSf https://garnet-lang.org/install.sh | sh
+# Machine truth (docs/truth.json @ 57445095, tests @ 7c68a2d1):
+#   version=0.8.5 | 2,515 passed, 0 failed | 84 primitives (40 core, 44 std) | 87/87 slices (91.9%)
+# Browser WASM proof (W_PLAY_BROWSER_PROOF.json; v0.8.5 capture 6bc18ec5, refreshed per candidate):
+#   verdict=pass | 58 committed requests | 0 external | 0 console/page errors | offline PWA=true</code></pre>
+        <p class="v085-ev"><b>Evidence:</b> <code>docs/playground/pkg/provenance.json</code> (<code>garnet_wasm_bg.wasm</code> <code>2,298,955</code> bytes, <code>sha256:c1ed4022...</code>) · <a href="https://github.com/Island-Dev-Crew/garnet/blob/main/F_Project_Management/LAUNCH/W_PLAY_BROWSER_PROOF.json"><code>W_PLAY_BROWSER_PROOF.json</code></a> · <code>docs/truth.json</code> · PRs <a href="https://github.com/Island-Dev-Crew/garnet/pull/614">#614</a>, <a href="https://github.com/Island-Dev-Crew/garnet/pull/615">#615</a>, <a href="https://github.com/Island-Dev-Crew/garnet/pull/618">#618</a>, <a href="https://github.com/Island-Dev-Crew/garnet/pull/625">#625</a>, <a href="https://github.com/Island-Dev-Crew/garnet/pull/640">#640</a>, <a href="https://github.com/Island-Dev-Crew/garnet/pull/642">#642</a> (<code>705834f4</code>; RustSec <code>0459/0543/0592/0594/0620</code> cleared; GPG key <code>7431 F1BF AC2A 395D E897 5A3C 3DB8 CC71 3A6B CD50</code>).</p>
+      </article>
+
+      <article class="v085-card" id="p-why-07">
+        <div class="v085-top"><span class="v085-id">P&#8209;WHY&#8209;07</span><span class="v085-ref">PR #628 · #637 (295a1b41) · #638 · omarchy.html</span></div>
+        <h3>Dual&#8209;lane open&#8209;source governance, first external community PR, and live skill seam</h3>
+        <p class="v085-thesis">Garnet separates friction&#8209;light ergonomics contributions from exact&#8209;HEAD trust&#8209;kernel review across its 15&#8209;crate workspace — proven by its first external community PR and its live multi&#8209;harness evidence&#8209;packet skill seam.</p>
+        <p class="v085-prose">High&#8209;rigor language projects stall when every parser, converter, or docs PR has to clear security&#8209;kernel ceremony. <code>CONTRIBUTING.md</code> now partitions the 15&#8209;crate workspace along a machine&#8209;checked boundary: parser ergonomics, CST, migration converters, LSP, examples, and ordinary docs travel the <strong>Contributor Fast Lane</strong> with standard CI and zero <code>W_TRUST</code> ceremony — validated end&#8209;to&#8209;end by Garnet's first external community PR (<code>#637</code>). Meanwhile, the checker, interpreter, VM, stdlib, WASM bridge, CLI, <code>Cargo.lock</code>, workflows, and this page stay in the <strong>Trust&#8209;Kernel Lane</strong> under exact&#8209;HEAD cross&#8209;family review. Outside the repo, <a href="omarchy.html"><code>garnet-evidence</code></a> already installs through the native multi&#8209;harness skill&#8209;symlink idiom used by agent&#8209;native Linux desktops like Omarchy, producing fresh&#8209;clone recomputable <code>packet.sha256</code> bundles.</p>
+        <pre class="v085-proof"><code># Classify any branch deterministically (Fast Lane vs Trust-Kernel Lane):
+python3 -I scripts/garnet_trust_kernel_review_status.py --base origin/main --head HEAD
+
+# Install the live cross-harness evidence-packet skill (recomputable packet.sha256):
+git clone https://github.com/Island-Dev-Crew/garnet-evidence &amp;&amp; cd garnet-evidence
+bash install.sh</code></pre>
+        <p class="v085-ev"><b>Evidence:</b> PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/628">#628</a> (<code>cd627a2b</code>) &amp; PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/638">#638</a> (<code>ec5a995b</code>; <code>CONTRIBUTING.md:27-105</code>) · PR <a href="https://github.com/Island-Dev-Crew/garnet/pull/637">#637</a> (<code>295a1b41</code> by <code>@tony88pisa</code>, first external community Fast&#8209;Lane PR) · <a href="omarchy.html"><code>docs/omarchy.html</code></a> (<code>garnet-evidence</code> <code>29378a36</code>, MIT).</p>
+      </article>
+    </div>
+  </section>
+
   <!-- THE TEN -->
   <section>
     <div class="h2-eyebrow">Survives the skeptic</div>
@@ -494,7 +638,7 @@
       <div class="reason" id="point-4"><div class="rn">4</div><div><p class="rh">The connector explosion is the threat, not its refutation</p><p class="rb">MCP now runs in ~80% of observed cloud environments; 38% of scanned servers have <b>no authentication</b>; a CVSS&#8209;9.4 CVE proved unauthenticated RCE; supply&#8209;chain attacks ship malware under <b>valid signatures</b>. All authority&#8209;management failures. More agents × more connectors = a larger ungoverned&#8209;authority surface — the problem the tooling growth is making worse.</p></div></div>
       <div class="reason" id="point-5"><div class="rn">5</div><div><p class="rh">Diff&#8209;caps keeps a human in control at agent volume</p><p class="rb">When one senior can't read everything ten agents ship, review has to move <em>into</em> the artifact: accept a huge PR by reading one thing — <b>did its authority envelope change?</b> No skill provides that; it's a property of the type system.</p></div></div>
       <div class="reason" id="point-6"><div class="rn">6</div><div><p class="rh">Incumbent fluency ships incumbent footguns</p><p class="rb">An agent writes fluent Python <em>and</em> Python's ambient&#8209;authority footguns, because the language predates capability thinking and bolts safety on coarsely, after the fact. A language built for capability from the type system up makes an undeclared call to the twenty&#8209;four gated host&#8209;authority primitives a <b>runtime refusal</b> &#8212; and, along a named chain from an annotated function, cycles included, a <code>garnet check</code> failure.</p></div></div>
-      <div class="reason" id="point-7"><div class="rn">7</div><div><p class="rh">Garnet is the substrate under the tooling, not a rival to it</p><p class="rb">Garnet code carries a declared capability surface that reviewers can inspect and diff. That is narrower than MCP&#8209;host enforcement: today the deterministic traps proven across both backends are <code>@caps</code> and <code>@max_depth</code>; Linux seccomp is the only proven OS&#8209;sandbox application, and the remaining named fences are declared, not enforced.</p></div></div>
+      <div class="reason" id="point-7"><div class="rn">7</div><div><p class="rh">Garnet is the substrate under the tooling, not a rival to it</p><p class="rb">Garnet code carries a declared capability surface that reviewers can inspect and diff — locally or through <code>actions/diff-caps@v0.8.5</code>. That is narrower than MCP&#8209;host enforcement: today the deterministic traps proven across both backends are <code>@caps</code> and <code>@max_depth</code> (now uncatchable by <code>rescue</code> or <code>ensure</code>); <code>garnet sandbox</code> generates profiles only (<code>enforced: false</code>; Linux seccomp enforcement lives only in the separate reference C harness, with Garnet&#8209;native application deferred), and the remaining named fences are declared, not enforced.</p></div></div>
       <div class="reason" id="point-8"><div class="rn">8</div><div><p class="rh">Regulation raises the evidence question</p><p class="rb">The EU Cyber Resilience Act's Article 14 reporting obligations begin to apply on September 11, 2026. That reporting clock makes a practical question harder to avoid: when software changes quickly, what can its producer prove about the change? The under-construction <code>garnet build --evidence</code> flag is meant to make that record part of a build; it is not in the CLI today.</p></div></div>
       <div class="reason" id="point-9"><div class="rn">9</div><div><p class="rh">Attenuating delegation across agent swarms</p><p class="rb">When A delegates to B to C, authority should only <em>shrink</em>. Skills don't compose permissions; connectors don't attenuate; prompts can't enforce it. A capability lattice in the type system can make delegation <b>provably</b> narrow authority — load&#8209;bearing as multi&#8209;agent topologies become the default.</p></div></div>
       <div class="reason" id="point-10"><div class="rn">10</div><div><p class="rh">It amortizes senior judgment instead of re&#8209;spending it</p><p class="rb">The crisis the AI&#8209;first model creates is that juniors and agents can't be trusted to ship unreviewed. Garnet doesn't replace senior judgment — one senior defines the envelope <b>once</b>, and the compiler is built to hold it for every junior and every agent thereafter (proven today on the bounded pinned Gate&#8209;1 surface below). Process must be re&#8209;applied every time; a type applies itself.</p></div></div>
@@ -545,7 +689,7 @@
       <h3>Verified today / Still open</h3>
       <ol>
         <li><b>This is a narrower, sharper need than a grand vision.</b> Garnet is the trust substrate and enforcement layer for agent&#8209;authored and agent&#8209;granted authority — the thing beneath MCP, the under-construction <code>--evidence</code> layer, the swarm&#8209;delegation primitive — not a general&#8209;purpose better&#8209;Python humans adopt for pleasure.</li>
-        <li><b>Need is not adoption.</b> These reasons argue Garnet <em>should</em> exist. Whether it reaches the people who need it is a separate, unsolved bet that rides on a playground you can touch in thirty seconds, a real library shelf, and a community that doesn't exist yet. The idea can be right and still not make it.</li>
+        <li><b>Need is not adoption.</b> These reasons argue Garnet <em>should</em> exist. Whether it reaches the people who need it is a separate, unsolved bet: the zero&#8209;egress <a href="playground.html">browser playground</a> now runs in thirty seconds and the Contributor Fast Lane has merged its first external PR (<code>#637</code>), yet real adoption still rides on a durable library shelf and sustained community growth. The idea can be right and still not make it.</li>
         <li>
           <b>The foundation claim is now bounded by a closed Gate 1, not an open&#8209;ended promise.</b> Gate 1 is closed on the documented canonical-macOS + sealed-Windows boundary. One required Windows closure row was truth gate fail-closed + <code>verify examples</code> (<a href="https://github.com/Island-Dev-Crew/garnet/pull/409">canonical macOS #409</a>; <a href="https://github.com/Island-Dev-Crew/garnet/pull/468">sealed Windows #468</a>).
           <p><b>The two public claim upgrades — and only those two — are:</b></p>
@@ -554,7 +698,7 @@
             <li><b>VM/interpreter scope parity, including property tests.</b> <b>enforced:</b> block-local leakage is stopped before backend divergence: <code>--vm</code> falls back to the reference path and returns the same value as <code>--interp</code>, proven by the parity test and proptest. Evidence: <a href="https://github.com/Island-Dev-Crew/garnet/pull/411">canonical macOS #411</a> + <a href="https://github.com/Island-Dev-Crew/garnet/pull/467">sealed Windows #467</a>; <code>cargo test -p garnet-vm --test scope_shadowing_parity</code>.</li>
           </ul>
           <p>The complete five-probe record, commands, counts, verified scope, and open fences live in the <a href="https://github.com/Island-Dev-Crew/garnet/blob/main/F_Project_Management/GARNET_CROSS_OS_REPRODUCIBILITY.md">cross-OS reproducibility ledger</a>.</p>
-          <p><b>Fences that remain.</b> Garnet is research&#8209;grade v0.x, not production or regulatory&#8209;ready. Linux Gate&#8209;1 rows remain open. Linux&#8209;only seccomp is the only proven OS&#8209;sandbox application; macOS/Windows OS&#8209;sandbox application is not proven. S114 acceptance is recorded as <code>accepted-scoped</code> by Jon; the independent verdict remains <code>independently-re-verified-with-fixes</code>. WV&#8209;5 proves the Wasm build and real Node execution from a clean Windows checkout; browser&#8209;page execution remains unproven until the W&#8209;PLAY Playwright gate passes. It has passed, on macOS arm64 in Chrome, at the commit its <a href="https://github.com/Island-Dev-Crew/garnet/blob/main/F_Project_Management/LAUNCH/W_PLAY_BROWSER_PROOF.json">proof record</a> names.</p>
+          <p><b>Fences that remain.</b> Garnet is research&#8209;grade v0.x, not production or regulatory&#8209;ready. Linux Gate&#8209;1 rows remain open. <code>garnet sandbox</code> generates profiles only (<code>enforced: false</code>); Linux seccomp enforcement exists only in the separate reference C harness (with Garnet&#8209;native application deferred per <code>C_Language_Specification/GARNET_SECCOMP_APPLY.md</code>), and macOS/Windows OS&#8209;sandbox application is not proven. <code>@bounded</code> step budgets, memory/time ceilings, and <code>@mailbox</code> remain declared, not enforced by the CLI; WV&#8209;6 (native&#8209;Windows acceptance) remains a disclosed partial. S114 acceptance is recorded as <code>accepted-scoped</code> by Jon; the independent verdict remains <code>independently-re-verified-with-fixes</code>. WV&#8209;5 proves the Wasm build and real Node execution from a clean Windows checkout; browser&#8209;page execution remains unproven until the W&#8209;PLAY Playwright gate passes. It has passed, on macOS arm64 in Chrome, at the commit its <a href="https://github.com/Island-Dev-Crew/garnet/blob/main/F_Project_Management/LAUNCH/W_PLAY_BROWSER_PROOF.json">proof record</a> names.</p>
         </li>
       </ol>
     </div>
@@ -574,7 +718,7 @@
   </section>
 
   <div class="foot">
-    Garnet · "Enforcement by construction" · July 2026 · a pre&#8209;launch working note. External facts (regulatory dates, CVE identifiers, insurance and quotation references) are drawn from the project research corpus and are cited as found there, without independent verification. The bounded verification statements above apply only to the two cited Gate-1 upgrades. No production or regulatory&#8209;ready claim is made here.
+    Garnet · "Enforcement by construction" · originally drafted July 2026, updated for verified v0.8.5 (2026&#8209;12&#8209;05, <code>main</code> <code>705834f4</code>). External facts (regulatory dates, CVE identifiers, insurance and quotation references) are drawn from the project research corpus and are cited as found there, without independent verification. The bounded Gate&#8209;1 statements above remain pinned to the two cited upgrades, and the seven v0.8.5 upgrades above are each bound to their cited PRs, commit SHAs, and tests. No production or regulatory&#8209;ready claim is made here.
     <div class="scrip">"Where there is no vision, the people perish." — Proverbs 29:18 · No authority without evidence. 💎</div>
   </div>
 
