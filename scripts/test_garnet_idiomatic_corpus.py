@@ -7,7 +7,6 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -137,18 +136,18 @@ class PureLogicTests(unittest.TestCase):
         self.assertIn("**4/4 idiomatic programs clean + running.**", md)
 
     def test_invalid_explicit_garnet_cli_fails_instead_of_skipping(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="garnet-missing-cli-") as td:
-            missing = str(Path(td) / "missing-garnet")
-            env = dict(os.environ)
-            env["GARNET_CLI"] = missing
-            proc = subprocess.run(
-                [sys.executable, "-I", str(Path(__file__).resolve()), "LiveCorpusTests"],
-                env=env,
-                stdin=subprocess.DEVNULL,
-                capture_output=True,
-                text=True,
-                timeout=30,
-            )
+        missing = ROOT / ".garnet-nonexistent-cli-test"
+        self.assertFalse(missing.exists(), f"unexpected path exists: {missing}")
+        env = dict(os.environ)
+        env["GARNET_CLI"] = str(missing)
+        proc = subprocess.run(
+            [sys.executable, "-I", str(Path(__file__).resolve()), "LiveCorpusTests"],
+            env=env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
         self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         combined = proc.stdout + proc.stderr
         self.assertNotIn("skipped", combined.lower())
