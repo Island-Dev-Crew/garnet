@@ -1,0 +1,14 @@
+# Idiomatic Garnet — lexical defer runs in LIFO order, even on early return.
+@caps()
+def cleanup() {
+  defer println("cleanup-last")
+  defer println("cleanup-first")
+  println("body")
+  return 0
+  println("not reached")
+}
+
+@caps()
+def main() {
+  cleanup()
+}

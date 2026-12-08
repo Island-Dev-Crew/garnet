@@ -1,0 +1,19 @@
+# Idiomatic Garnet — guard work with unless and repeat it with until.
+@caps()
+def main() {
+  let ready = false
+  unless ready {
+    println("not ready")
+  }
+
+  let attempts = 0
+  until ready {
+    attempts += 1
+    println("attempt:", attempts)
+    if attempts == 2 {
+      ready = true
+    }
+  }
+  println("ready")
+  0
+}
