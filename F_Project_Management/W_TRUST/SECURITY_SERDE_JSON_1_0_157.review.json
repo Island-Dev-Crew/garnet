@@ -1,0 +1,29 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "9f38a3e49c36b914b87d64b4ac85f1217448d9c2",
+  "blocking_findings": [],
+  "content_digest": "sha256:9e4600639590ab7d20c1d1c82a30a3af1d8f06ddb70f86b72726299c7a597cea",
+  "head_repository": "Island-Dev-Crew/garnet",
+  "head_repository_id": 1218183013,
+  "pull_request_id": 5697474092,
+  "pull_request_number": 651,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "PR #651 (branch security/bump-serde-json-1-0-157) bound to exact origin/main 9f38a3e49c36b914b87d64b4ac85f1217448d9c2. Content proof binds exact reviewed_head 93ec9a48035e1f85394d6bafa32aa488069db78b (tree 006923669b46373eeb17be2daa0a724b351bd344) and does not extend or backdate reviewed_head coverage. Sole touched trust-kernel path: Cargo.lock (content digest sha256:9e4600639590ab7d20c1d1c82a30a3af1d8f06ddb70f86b72726299c7a597cea). SCOPE: Resolves upstream RUSTSEC-2026-0649 and RUSTSEC-2026-0650 against serde_json 1.0.149 via pure lockfile bump serde_json 1.0.149 -> 1.0.157 in root Cargo.lock and apps/garnet-studio/src-tauri/Cargo.lock (zero Rust source/Cargo.toml changes, zero new crates, ADR-0016 closure unchanged at 226 crate names), rematerializes reproducible docs/playground/pkg/ (Rust 1.95.0, pinned Node v22.22.2), and refreshes F_Project_Management/LAUNCH/W_PLAY_BROWSER_PROOF.json and ops/lane2a/evidence/30-playground-browser.png. CROSS-FAMILY SEAT: OpenAI Codex (gpt-6-astra, read-only) completed full verification at 93ec9a48035e1f85394d6bafa32aa488069db78b returning VERDICT: CONFIRM (0H/0M/0L), confirming both lockfiles changed only serde_json 1.0.149 -> 1.0.157, ADR-0016 closure unchanged, and WASM/W-PLAY provenance and direct WASM run/check/diff/denial probes passed. IMPLEMENTER CHECKS: cargo +1.95.0 fmt --all -- --check, cargo +1.98.0 clippy --workspace --all-targets --locked -- -D warnings, cargo +1.95.0 test --workspace --locked (2,515 passed, 0 failed, 6 ignored), xtask truth --check, cargo audit --no-fetch (root + Studio, 0 vulnerabilities across 1,627 advisories), cargo deny check --disable-fetch (advisories ok, bans ok, licenses ok, sources ok), garnet_wasm_readiness.py --gate (browser_ready: true, blockers: []), check-agent-contracts.py (24/24), garnet_msrv_status.py --gate (ok: true), garnet_text_byte_policy_status.py --gate (ok: true), and check_dogfood_pr_body.py all passed. AUTHORS: Every commit carries the GitHub noreply identity for IslandDevCrew (ID 275140286). MERGE AUTHORITY: This premerge record is reviewer evidence only; exact-head authenticated GitHub approval by IDC-Trust-Review (ID 306739987) and Jon's merge remain required.",
+  "review_state": "APPROVED",
+  "reviewed_head": "93ec9a48035e1f85394d6bafa32aa488069db78b",
+  "reviewed_tree": "006923669b46373eeb17be2daa0a724b351bd344",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "Cargo.lock"
+  ],
+  "verdict": "pass"
+}
