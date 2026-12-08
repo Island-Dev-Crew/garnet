@@ -1,0 +1,30 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "6a49253d1a256cd267e280db6d4d74289987ac8e",
+  "blocking_findings": [],
+  "content_digest": "sha256:dace84f68069082af38bc1be0ec7d60f4d54d5c504fff02556e9a48c4693520c",
+  "head_repository": "Island-Dev-Crew/garnet",
+  "head_repository_id": 1218183013,
+  "pull_request_id": 1,
+  "pull_request_number": 1,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Content proof binds exact reviewed_head 3c9f494d38a03756698c8b752789094aeaccb419 (tree 6ab9e93d525ea8ce42e683b681216fdce3786dd4) on base 6a49253d1a256cd267e280db6d4d74289987ac8e and does not extend or backdate reviewed_head coverage. Full-range touched trust-kernel paths: scripts/garnet_idiomatic_corpus.py, scripts/test_garnet_idiomatic_corpus.py (content digest sha256:dace84f68069082af38bc1be0ec7d60f4d54d5c504fff02556e9a48c4693520c). Non-trust-kernel companion files in range: AGENTS.md, examples/AGENTS.md. CHANGES: Wires the two Wave 2 idiomatic examples landed in PR #650 (examples/idiomatic/defer_cleanup.garnet and examples/idiomatic/unless_until_guard.garnet) into scripts/garnet_idiomatic_corpus.py (4/4 corpus entries), enforcing word-bounded `0 diagnostics`, strict sequential exact-line ordering on combined stdout/stderr, forbidden-substring rejection (`not reached`), `--interp` vs `--vm` newline-normalized parity, 30s fail-closed subprocess timeout with closed stdin, fail-closed invalid `GARNET_CLI` override in scripts/test_garnet_idiomatic_corpus.py (11/11 tests with GARNET_CLI, 9 pass + 2 ordinary skips when unset, 0 filesystem writes), and owning Idiomatic Corpus Contract documentation in AGENTS.md and examples/AGENTS.md. CROSS-FAMILY SEAT: OpenAI Codex (gpt-6-astra, reasoning=xhigh, read-only, fresh clones) audited four rounds: R1 on e9aebd62 -> VERDICT: REJECT (0H/1M/0L: invalid explicit GARNET_CLI skipped live tests instead of failing closed); R2 on 92330ad1 -> VERDICT: REJECT (0H/0M/1L: update owning AGENTS.md contract + sandbox temp-dir allocation); R3 on 75048405 -> VERDICT: REJECT (0H/0M/1L: align AGENTS.md stdout wording with combined stdout/stderr from _run()); R4 on 3c9f494d38a03756698c8b752789094aeaccb419 -> VERDICT: CONFIRM (0H/0M/0L) across Standards and Spec/Factual Accuracy, plus 63 additional in-memory adversarial assertions and all local gates passing. PRE-PR PLACEHOLDER NOTE: pull_request_number (1) and pull_request_id (1) are pre-PR positive-integer schema placeholders awaiting Jon's gh pr create; after PR creation, append a linear succession record binding the live GitHub PR number/id and collect exact-head authenticated GitHub approval by IDC-Trust-Review (ID 306739987). Jon's merge remains required.",
+  "review_state": "APPROVED",
+  "reviewed_head": "3c9f494d38a03756698c8b752789094aeaccb419",
+  "reviewed_tree": "6ab9e93d525ea8ce42e683b681216fdce3786dd4",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "scripts/garnet_idiomatic_corpus.py",
+    "scripts/test_garnet_idiomatic_corpus.py"
+  ],
+  "verdict": "pass"
+}
