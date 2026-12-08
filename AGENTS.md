@@ -539,10 +539,11 @@ under `examples/idiomatic/` (`typed_errors.garnet`, `state_machine.garnet`,
 `defer_cleanup.garnet`, `unless_until_guard.garnet`). Each entry must pass
 `garnet check` with exit `0` and a word-bounded `0 diagnostics` marker, pass
 both `garnet run` (`--interp`) and `garnet run --vm` with exit `0`, match its
-expected trimmed stdout lines in strict sequential order, reject any configured
-forbidden output substrings, and preserve newline-normalized output parity
-between `--interp` and `--vm`. Subprocess runs close stdin (`/dev/null`) and
-fail closed on a 30-second timeout.
+expected trimmed lines in the combined stdout/stderr output in strict
+sequential order, reject any configured forbidden output substrings, and
+preserve newline-normalized combined output parity between `--interp` and
+`--vm`. Subprocess runs close stdin (`/dev/null`) and fail closed on a
+30-second timeout.
 
 In `scripts/test_garnet_idiomatic_corpus.py`, live corpus tests skip only when
 no local `target/{release,debug}/garnet` build exists and `GARNET_CLI` is unset
