@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -23,8 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def _garnet() -> Path | None:
     env = os.environ.get("GARNET_CLI")
     if env is not None and env != "":
-        candidate = Path(env)
-        return candidate if candidate.is_file() else None
+        return Path(env)
     exe = "garnet.exe" if sys.platform.startswith("win") else "garnet"
     found = [ROOT / "target" / p / exe for p in ("release", "debug")]
     found = [p for p in found if p.exists()]
@@ -136,16 +136,43 @@ class PureLogicTests(unittest.TestCase):
         md = corpus.render_markdown(results)
         self.assertIn("**4/4 idiomatic programs clean + running.**", md)
 
+    def test_invalid_explicit_garnet_cli_fails_instead_of_skipping(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="garnet-missing-cli-") as td:
+            missing = str(Path(td) / "missing-garnet")
+            env = dict(os.environ)
+            env["GARNET_CLI"] = missing
+            proc = subprocess.run(
+                [sys.executable, "-I", str(Path(__file__).resolve()), "LiveCorpusTests"],
+                env=env,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+        self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        combined = proc.stdout + proc.stderr
+        self.assertNotIn("skipped", combined.lower())
+        self.assertIn("GARNET_CLI", combined)
+
 
 @unittest.skipUnless(_garnet() is not None, "garnet CLI not built")
 class LiveCorpusTests(unittest.TestCase):
-    def test_all_idiomatic_programs_clean_and_run(self) -> None:
+    def _require_garnet(self) -> Path:
         garnet = _garnet()
+        self.assertIsNotNone(garnet)
         assert garnet is not None
+        if not garnet.is_file():
+            self.fail(f"explicit GARNET_CLI does not exist or is not a file: {garnet}")
+        return garnet
+
+    def test_all_idiomatic_programs_clean_and_run(self) -> None:
+        garnet = self._require_garnet()
         proc = subprocess.run(
             [sys.executable, "-I", str(SCRIPT), "--garnet", str(garnet), "--format", "json"],
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
+            timeout=30,
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         payload = json.loads(proc.stdout)
@@ -161,12 +188,13 @@ class LiveCorpusTests(unittest.TestCase):
             self.assertTrue(row["passed"], row)
 
     def test_markdown_reports_four_of_four(self) -> None:
-        garnet = _garnet()
-        assert garnet is not None
+        garnet = self._require_garnet()
         proc = subprocess.run(
             [sys.executable, "-I", str(SCRIPT), "--garnet", str(garnet), "--format", "md"],
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
+            timeout=30,
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("**4/4 idiomatic programs clean + running.**", proc.stdout)
