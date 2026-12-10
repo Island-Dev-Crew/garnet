@@ -1,8 +1,8 @@
 {
   "schema": "garnet.w-play.browser-proof/1",
-  "captured_at": "2026-12-07T17:51:41.116Z",
+  "captured_at": "2026-12-10T23:43:28.025Z",
   "verdict": "pass",
-  "duration_ms": 10575,
+  "duration_ms": 7494,
   "execution": {
     "engine": "playwright-browser-page",
     "browser": "158.0.8127.108",
@@ -11,18 +11,18 @@
     "service_workers": "blocked"
   },
   "git": {
-    "tested_commit": "c7f15075867497e8803e0223d3773a07ebfd7479",
-    "tested_tree": "65825e7374ac52b3a988793346d9bfc8ca1a1319",
+    "tested_commit": "9a9edf30b19414be604edb0f1ceff0447ac220c8",
+    "tested_tree": "6fb0db4cb52111661d73acf36368725fb43cc23e",
     "runtime_inputs_clean": true
   },
   "host": {
     "os": "darwin",
     "arch": "arm64",
-    "node": "v22.22.2"
+    "node": "v22.22.3"
   },
   "package": {
     "schema": "garnet.playground.wasm-package/1",
-    "source_tree_sha256": "194c074b145941da95db5c2d77eae9a585420db2d2646b30d9c4306e7fc15eb0",
+    "source_tree_sha256": "a79736bcb7bcb7c2edd8acdab4e34c78249456b6baab4d8b8d982acd9567d247",
     "artifacts": {
       "garnet_wasm.js": {
         "bytes": 6581,
@@ -30,13 +30,13 @@
       },
       "garnet_wasm_bg.wasm": {
         "bytes": 2302876,
-        "sha256": "89c855d42a0ef1caf06461d81be1e368bd74c728327d922961bd2c91018f2cd4"
+        "sha256": "1efc28b509e27d5dabecc739f567d283f290d82695066e622c4aa3b0cfdd92f4"
       }
     }
   },
   "runtime_inputs": {
     "schema": "garnet.w-play.runtime-inputs/1",
-    "sha256": "466291b3d492a0849f2847fe225243d3a2a2732863fd2cae43f27bedd602a76f",
+    "sha256": "310038115f40d1c9f7d02218c671a9a759ef04411d30a813f528b1c875b362e5",
     "files": {
       "apps/garnet-studio/package-lock.json": {
         "bytes": 44280,
@@ -136,11 +136,11 @@
       },
       "docs/playground/pkg/garnet_wasm_bg.wasm": {
         "bytes": 2302876,
-        "sha256": "89c855d42a0ef1caf06461d81be1e368bd74c728327d922961bd2c91018f2cd4"
+        "sha256": "1efc28b509e27d5dabecc739f567d283f290d82695066e622c4aa3b0cfdd92f4"
       },
       "docs/playground/pkg/provenance.json": {
         "bytes": 8633,
-        "sha256": "aa484065da769fefdf38061597e7a4eafced3bca9bc77b07c17ec76026c0207c"
+        "sha256": "a453783707336d4c175901080eb2421c179a8c7077e146cded44aa59d2369077"
       },
       "docs/assets/dev_tools_market_growth_v2_1.png": {
         "bytes": 51317,
@@ -601,7 +601,7 @@
   },
   "visual": {
     "screenshot": "ops/lane2a/evidence/30-playground-browser.png",
-    "screenshot_sha256": "f3c1bb10799f011bc55914141e650cd533feceb01388429bce8a876b80e67d12",
+    "screenshot_sha256": "950844f17f655192edd4801aa5982eeb54202ed5e5f3c81ecfe4cc7553ea4548",
     "desktop": {
       "horizontal_overflow": false,
       "runtime_state": "ready"
