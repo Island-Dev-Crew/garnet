@@ -531,3 +531,26 @@ Read `docs/AGENTS.md` before changing the website. It owns the shared header,
 concise front door and complete original homepage, truthful demonstrations,
 installation controls, and playground themes. Candidate-bound browser proof
 rules remain in force; local design QA does not transfer prior approvals.
+
+## Idiomatic Corpus Contract
+
+`scripts/garnet_idiomatic_corpus.py` verifies the curated idiomatic examples
+under `examples/idiomatic/` (`typed_errors.garnet`, `state_machine.garnet`,
+`defer_cleanup.garnet`, `unless_until_guard.garnet`). Each entry must pass
+`garnet check` with exit `0` and a word-bounded `0 diagnostics` marker, pass
+both `garnet run` (`--interp`) and `garnet run --vm` with exit `0`, match its
+expected trimmed lines in the combined stdout/stderr output in strict
+sequential order, reject any configured forbidden output substrings, and
+preserve newline-normalized combined output parity between `--interp` and
+`--vm`. Subprocess runs close stdin (`/dev/null`) and fail closed on a
+30-second timeout.
+
+In `scripts/test_garnet_idiomatic_corpus.py`, live corpus tests skip only when
+no local `target/{release,debug}/garnet` build exists and `GARNET_CLI` is unset
+or empty. A nonempty `GARNET_CLI` override that does not point to an existing
+file must fail closed rather than skip. Do not require `CORPUS` to match every
+`examples/idiomatic/*.garnet` file in CI so external Fast-Lane PRs can add
+examples before a trust-kernel follow-up wires them into the harness. Run
+`python3 -I scripts/test_garnet_idiomatic_corpus.py` (with and without
+`GARNET_CLI`), `python3 -I scripts/garnet_idiomatic_corpus.py --format md`, and
+`python3 scripts/check-agent-contracts.py` after changing either script.

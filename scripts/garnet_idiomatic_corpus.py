@@ -2,10 +2,11 @@
 """Idiomatic Garnet corpus harness (S57).
 
 A small, open corpus of *idiomatic* Garnet programs — ones that follow the
-policies the hardening band established: named `@caps`, **typed** rescues (S42,
-never a catch-all), exhaustive `match` over finite enums. The bar is high: each
+policies the hardening band and Wave 2 ergonomics established: named `@caps`,
+**typed** rescues (S42, never a catch-all), exhaustive `match` over finite
+enums, LIFO lexical `defer`, and `unless`/`until` guards. The bar is high: each
 must `garnet check` to **0 diagnostics** (fully clean — not even a non-fatal
-advisory) and `garnet run` to its recorded output.
+advisory) and `garnet run` (with `--vm` parity) to its recorded ordered output.
 
 This complements `smoke_garnet_novel_compositions.py` (which fuses Paper-VI
 contributions) and `smoke_garnet_studio_domain_matrix.py` (the 12 domains) — this
@@ -13,13 +14,15 @@ one is about *style*: what good Garnet looks like.
 
 ## Scope
 A style/discipline corpus, not a performance or coverage claim. "Idiomatic" here
-means: clean checker output + the hardening-band idioms, proven deterministically.
+means: clean checker output + the hardening-band and Wave 2 idioms, proven
+deterministically across both `--interp` and `--vm`.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,6 +35,8 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 CLEAN_MARKER = "0 diagnostics"
+CLEAN_MARKER_RE = re.compile(r"\b0 diagnostics\b")
+SUBPROCESS_TIMEOUT_S = 30
 
 
 @dataclass(frozen=True)
@@ -39,6 +44,7 @@ class IdiomaticCase:
     file: str
     idiom: str
     run_expect: tuple[str, ...]
+    run_forbid: tuple[str, ...] = ()
 
 
 CORPUS: tuple[IdiomaticCase, ...] = (
@@ -51,6 +57,17 @@ CORPUS: tuple[IdiomaticCase, ...] = (
         "examples/idiomatic/state_machine.garnet",
         "exhaustive match over a finite enum — no catch-all arm",
         ("after red: green",),
+    ),
+    IdiomaticCase(
+        "examples/idiomatic/defer_cleanup.garnet",
+        "lexical defer — LIFO cleanup on early return",
+        ("body", "cleanup-first", "cleanup-last"),
+        ("not reached",),
+    ),
+    IdiomaticCase(
+        "examples/idiomatic/unless_until_guard.garnet",
+        "unless/until guards — negative guard and deterministic retry loop",
+        ("not ready", "attempt: 1", "attempt: 2", "ready"),
     ),
 )
 
@@ -65,14 +82,66 @@ class CaseResult:
     detail: str
 
 
-def evaluate_case(case: IdiomaticCase, ccode: int, cout: str, rcode: int, rout: str) -> CaseResult:
-    check_clean = ccode == 0 and CLEAN_MARKER in cout
-    run_ok = rcode == 0 and all(s in rout for s in case.run_expect)
+def _normalize_newlines(text: str) -> str:
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _matches_in_order(output: str, expected: tuple[str, ...]) -> bool:
+    lines = [line.strip() for line in _normalize_newlines(output).splitlines()]
+    idx = 0
+    for want in expected:
+        found = False
+        while idx < len(lines):
+            if lines[idx] == want:
+                idx += 1
+                found = True
+                break
+            idx += 1
+        if not found:
+            return False
+    return True
+
+
+def _has_forbidden(output: str, forbidden: tuple[str, ...]) -> bool:
+    return any(bad in output for bad in forbidden)
+
+
+def evaluate_case(
+    case: IdiomaticCase,
+    ccode: int,
+    cout: str,
+    rcode: int,
+    rout: str,
+    *,
+    vm_code: int | None = None,
+    vm_out: str | None = None,
+) -> CaseResult:
+    check_clean = ccode == 0 and CLEAN_MARKER_RE.search(cout) is not None
+    interp_ordered = _matches_in_order(rout, case.run_expect)
+    interp_forbid = _has_forbidden(rout, case.run_forbid)
+    interp_ok = rcode == 0 and interp_ordered and not interp_forbid
+
+    vm_ok = True
+    if vm_code is not None:
+        vm_ok = (
+            vm_code == 0
+            and vm_out is not None
+            and _matches_in_order(vm_out, case.run_expect)
+            and not _has_forbidden(vm_out, case.run_forbid)
+            and _normalize_newlines(rout) == _normalize_newlines(vm_out)
+        )
+
+    run_ok = interp_ok and vm_ok
     detail = ""
     if not check_clean:
         detail = "check not clean (idiomatic code must be 0 diagnostics)"
-    elif not run_ok:
-        detail = "run output did not match expected"
+    elif not interp_ok:
+        if rcode == 0 and interp_forbid:
+            detail = "run output contained forbidden text"
+        else:
+            detail = "run output did not match expected ordered lines"
+    elif not vm_ok:
+        detail = "vm run failed or diverged from interpreter"
     return CaseResult(
         file=case.file,
         idiom=case.idiom,
@@ -101,7 +170,17 @@ def resolve_garnet(explicit: str | None) -> list[str]:
 
 
 def _run(argv: list[str]) -> tuple[int, str]:
-    proc = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True)
+    try:
+        proc = subprocess.run(
+            argv,
+            cwd=ROOT,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=SUBPROCESS_TIMEOUT_S,
+        )
+    except subprocess.TimeoutExpired:
+        return 124, f"timeout after {SUBPROCESS_TIMEOUT_S}s"
     return proc.returncode, proc.stdout + proc.stderr
 
 
@@ -110,7 +189,8 @@ def run_corpus(garnet: list[str]) -> list[CaseResult]:
     for case in CORPUS:
         ccode, cout = _run([*garnet, "check", case.file])
         rcode, rout = _run([*garnet, "run", case.file])
-        results.append(evaluate_case(case, ccode, cout, rcode, rout))
+        vcode, vout = _run([*garnet, "run", "--vm", case.file])
+        results.append(evaluate_case(case, ccode, cout, rcode, rout, vm_code=vcode, vm_out=vout))
     return results
 
 

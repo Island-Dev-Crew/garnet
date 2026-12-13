@@ -1,0 +1,30 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "6a49253d1a256cd267e280db6d4d74289987ac8e",
+  "blocking_findings": [],
+  "content_digest": "sha256:dace84f68069082af38bc1be0ec7d60f4d54d5c504fff02556e9a48c4693520c",
+  "head_repository": "Island-Dev-Crew/garnet",
+  "head_repository_id": 1218183013,
+  "pull_request_id": 5754240450,
+  "pull_request_number": 652,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Linear succession record after IDIOMATIC_CORPUS_WAVE2.review.json (3c9f494d, preserved untouched). Content proof binds exact reviewed_head 01d656a1627e8a8bcc0b6fbe68b89bc50dff9491 (tree 21d3783fb8ad92bc56eb608e99f268d46577e86b) on base 6a49253d1a256cd267e280db6d4d74289987ac8e and does not extend or backdate reviewed_head coverage. Full-range touched trust-kernel paths: scripts/garnet_idiomatic_corpus.py, scripts/test_garnet_idiomatic_corpus.py (content digest sha256:dace84f68069082af38bc1be0ec7d60f4d54d5c504fff02556e9a48c4693520c). DELTA SINCE 3c9f494d: Only appended the pre-PR record F_Project_Management/W_TRUST/IDIOMATIC_CORPUS_WAVE2.review.json in 01d656a1 (zero trust-kernel bytes changed; scripts/garnet_idiomatic_corpus.py, scripts/test_garnet_idiomatic_corpus.py, AGENTS.md, and examples/AGENTS.md remain identical to Codex R4 CONFIRM 3c9f494d38a03756698c8b752789094aeaccb419, tree 6ab9e93d525ea8ce42e683b681216fdce3786dd4). PR BINDING: Binds live GitHub PR #652 (pull_request_id 5754240450) in Island-Dev-Crew/garnet (repository_id 1218183013). CROSS-FAMILY SEAT: OpenAI Codex (gpt-6-astra, reasoning=xhigh, read-only, fresh clones) verified R1 (e9aebd62: 0H/1M/0L) -> R2 (92330ad1: 0H/0M/1L) -> R3 (75048405: 0H/0M/1L) -> R4 (3c9f494d: VERDICT: CONFIRM, 0H/0M/0L) across Standards and Spec/Factual Accuracy, plus 63 adversarial assertions and all local repository gates passing. AUTHORS: Every commit carries the GitHub noreply identity for IslandDevCrew (ID 275140286). MERGE AUTHORITY: This premerge record is reviewer evidence only; exact-head authenticated GitHub approval by IDC-Trust-Review (ID 306739987) at the pushed PR HEAD commit and Jon's merge remain required.",
+  "review_state": "APPROVED",
+  "reviewed_head": "01d656a1627e8a8bcc0b6fbe68b89bc50dff9491",
+  "reviewed_tree": "21d3783fb8ad92bc56eb608e99f268d46577e86b",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "scripts/garnet_idiomatic_corpus.py",
+    "scripts/test_garnet_idiomatic_corpus.py"
+  ],
+  "verdict": "pass"
+}

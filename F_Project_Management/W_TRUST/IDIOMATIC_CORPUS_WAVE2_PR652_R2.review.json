@@ -1,0 +1,31 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "6a49253d1a256cd267e280db6d4d74289987ac8e",
+  "blocking_findings": [],
+  "content_digest": "sha256:b0e313c68785a63caaec006cf898d8dc2e341070c162e310fc04d2f235c2dcc6",
+  "head_repository": "Island-Dev-Crew/garnet",
+  "head_repository_id": 1218183013,
+  "pull_request_id": 5754240450,
+  "pull_request_number": 652,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Linear R2 succession record after IDIOMATIC_CORPUS_WAVE2.review.json (3c9f494d) and IDIOMATIC_CORPUS_WAVE2_PR652.review.json (01d656a1), both preserved untouched. Content proof binds exact reviewed_head f333025809d3366201acedbce9a4626a03dfdf14 (tree f22993ece506b9c1b1978f255cfe314948b93f6d) on base 6a49253d1a256cd267e280db6d4d74289987ac8e and does not extend or backdate reviewed_head coverage. Full-range touched trust-kernel paths: Cargo.lock, scripts/garnet_idiomatic_corpus.py, scripts/test_garnet_idiomatic_corpus.py (content digest sha256:b0e313c68785a63caaec006cf898d8dc2e341070c162e310fc04d2f235c2dcc6). DELTA SINCE 5a97b302: Resolves upstream yanked serde/serde_core/serde_derive 1.0.229 -> 1.0.230 in root Cargo.lock only (33cab669; zero Cargo.toml or Rust source changes, ADR-0016 closure unchanged at 226 crates, Studio Cargo.lock already on unyanked 1.0.228), rematerializes reproducible docs/playground/pkg/ (9a9edf30; Rust 1.95.0, pinned Node v22.22.2, reproducible=true), and refreshes F_Project_Management/LAUNCH/W_PLAY_BROWSER_PROOF.json and ops/lane2a/evidence/30-playground-browser.png (f3330258; PASS, 7494 ms, 58 committed requests, 0 external). Previously reviewed idiomatic corpus files and AGENTS.md contracts remain byte-identical to 3c9f494d. CROSS-FAMILY SEAT: OpenAI Codex (gpt-6-astra, reasoning=xhigh, read-only, fresh clone) verified the full nine-commit range at f333025809d3366201acedbce9a4626a03dfdf14 (tree f22993ece506b9c1b1978f255cfe314948b93f6d) -> VERDICT: CONFIRM (0H/0M/0L) across Standards and Spec/Factual Accuracy, checking Cargo.lock diff, cached crate checksums, ADR-0016 closure, 179 provenance inputs, 62 browser runtime inputs, direct Node WASM probes, 136 in-memory corpus assertions, and all local Python gates. IMPLEMENTER CHECKS: cargo test --workspace --locked (exit 0), cargo test --locked --offline -p garnet-cli --test adr_0016_no_model_or_http_closure (6/6), cargo deny --all-features check (advisories/bans/licenses/sources ok), cargo deny Studio advisories (ok), xtask truth --check (6 fields, 5 surfaces), garnet_wasm_readiness.py --gate (PASS), garnet_capability_scope_status.py --gate (PASS), garnet_text_byte_policy_status.py --gate (PASS), garnet_msrv_status.py --gate (PASS), check-agent-contracts.py (24), garnet_idiomatic_corpus.py (4/4), and test_garnet_idiomatic_corpus.py (11/11). AUTHORS: Every commit carries the GitHub noreply identity for IslandDevCrew (ID 275140286). MERGE AUTHORITY: This premerge record is reviewer evidence only; exact-head authenticated GitHub approval by IDC-Trust-Review (ID 306739987) at the pushed PR HEAD commit and Jon's merge remain required.",
+  "review_state": "APPROVED",
+  "reviewed_head": "f333025809d3366201acedbce9a4626a03dfdf14",
+  "reviewed_tree": "f22993ece506b9c1b1978f255cfe314948b93f6d",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "Cargo.lock",
+    "scripts/garnet_idiomatic_corpus.py",
+    "scripts/test_garnet_idiomatic_corpus.py"
+  ],
+  "verdict": "pass"
+}
