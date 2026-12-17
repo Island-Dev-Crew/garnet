@@ -1,18 +1,18 @@
 {
   "schema": "garnet.w-play.browser-proof/1",
-  "captured_at": "2026-12-10T23:43:28.025Z",
+  "captured_at": "2026-12-16T15:45:02.751Z",
   "verdict": "pass",
-  "duration_ms": 7494,
+  "duration_ms": 7751,
   "execution": {
     "engine": "playwright-browser-page",
-    "browser": "158.0.8127.108",
+    "browser": "159.0.8154.60",
     "node_global_present": false,
     "runtime_ready": true,
     "service_workers": "blocked"
   },
   "git": {
-    "tested_commit": "9a9edf30b19414be604edb0f1ceff0447ac220c8",
-    "tested_tree": "6fb0db4cb52111661d73acf36368725fb43cc23e",
+    "tested_commit": "5e3f3fa68625e08e42d4b6f02524a16ae7404474",
+    "tested_tree": "b0a5c4b8b532e2f5c5f965de1040354ec50c9ec9",
     "runtime_inputs_clean": true
   },
   "host": {
@@ -36,15 +36,15 @@
   },
   "runtime_inputs": {
     "schema": "garnet.w-play.runtime-inputs/1",
-    "sha256": "310038115f40d1c9f7d02218c671a9a759ef04411d30a813f528b1c875b362e5",
+    "sha256": "87157e04dad14751a0c0d44ec1a0abdedd05ae9f75e1f4470c08c0ec7b53ada3",
     "files": {
       "apps/garnet-studio/package-lock.json": {
-        "bytes": 44280,
-        "sha256": "2a0d121b3f22987ad9116aab1740ae627330e6b9457dfa2d384ee107991a0b25"
+        "bytes": 44279,
+        "sha256": "b2ef008adf9d5f859eff840e85c745e54a1bd7466053616f78ea32c1ef13893d"
       },
       "apps/garnet-studio/package.json": {
         "bytes": 495,
-        "sha256": "408cb613a6115de62dfb1f03a323b1d94b767bbc4dc7b62fbe6b46276a9f49a1"
+        "sha256": "8ec5fa9992180a21976729ada5f008adc23a6ff9635d52cf98a75549c8dca341"
       },
       "docs/icons/garnet-192.png": {
         "bytes": 67820,
@@ -140,7 +140,7 @@
       },
       "docs/playground/pkg/provenance.json": {
         "bytes": 8633,
-        "sha256": "a453783707336d4c175901080eb2421c179a8c7077e146cded44aa59d2369077"
+        "sha256": "438199a4dc82f5c9a51530f930179e2a9206ba99d7a169e77d99403babcd8860"
       },
       "docs/assets/dev_tools_market_growth_v2_1.png": {
         "bytes": 51317,
@@ -294,8 +294,8 @@
       "declared": "^1.49.1",
       "version": "1.61.1",
       "integrity": "sha512-8nKv6+0RJSL9FE4jYOEGXnPeM/Hg12qZpmqzZjRh3qM0Y7c3z1mrOTfFLids72RDQYVh9WpLEfR5WdpNX4fkig==",
-      "package_json_sha256": "408cb613a6115de62dfb1f03a323b1d94b767bbc4dc7b62fbe6b46276a9f49a1",
-      "package_lock_sha256": "2a0d121b3f22987ad9116aab1740ae627330e6b9457dfa2d384ee107991a0b25",
+      "package_json_sha256": "8ec5fa9992180a21976729ada5f008adc23a6ff9635d52cf98a75549c8dca341",
+      "package_lock_sha256": "b2ef008adf9d5f859eff840e85c745e54a1bd7466053616f78ea32c1ef13893d",
       "install_command": "npm ci --ignore-scripts"
     }
   },
