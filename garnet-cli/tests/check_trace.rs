@@ -207,3 +207,58 @@ fn fragment_offsets_never_become_outer_file_call_ranges() {
     assert_eq!(row["via"][0]["primitive"], "fs::read_file");
     assert_eq!(row["via"][0].get("call_range"), Some(&Value::Null));
 }
+
+#[test]
+fn uncertainty_stops_before_the_first_ambiguous_body_even_when_it_would_be_elided() {
+    let mut src = String::from("@caps() def main() { f1() }\n@caps(fs) def f5() { 0 }\n");
+    for i in 1..10 {
+        src.push_str(&format!("@caps(fs) def f{i}() {{ f{}() }}\n", i + 1));
+    }
+    src.push_str("@caps(fs) def f10() { fs::read_file(\"x\") }");
+    let doc = trace(&src, 1);
+    let row = &doc["diagnostics"][0];
+    assert_eq!(row["function"], "main");
+    assert_eq!(row["resolution"], "ambiguous_target");
+    let path = row["via"].as_array().unwrap();
+    assert_eq!(path.len(), 5);
+    assert_eq!(path[4]["function"], "f5");
+    assert!(path[4]["range"].is_null());
+    assert_eq!(path[4]["call_range"]["start"]["line"], 5);
+    assert!(!row.to_string().contains("read_file"));
+    assert_eq!(row["needs"]["kind"], "fs");
+}
+
+#[test]
+fn module_name_collision_preserves_the_incoming_call_only() {
+    let src = "def leaf() { 0 }\nmodule db { def leaf() { fs::read_file(\"x\") } }\n@caps() def main() { leaf() }";
+    let doc = trace(src, 1);
+    let row = doc["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["function"] == "main")
+        .unwrap();
+    assert_eq!(row["resolution"], "ambiguous_target");
+    assert_eq!(row["via"].as_array().unwrap().len(), 1);
+    assert_eq!(row["via"][0]["function"], "leaf");
+    assert_eq!(row["via"][0]["call_range"]["start"]["line"], 2);
+    assert_eq!(row["via"][0]["range"], Value::Null);
+}
+
+#[test]
+fn duplicate_owner_has_no_route_or_definition() {
+    let doc = trace(
+        "@caps() def main() { 0 }\n@caps() def main() { fs::read_file(\"x\") }",
+        1,
+    );
+    let row = doc["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["code"] == "check.caps_coverage")
+        .unwrap();
+    assert_eq!(row["resolution"], "ambiguous_owner");
+    assert!(row["range"].is_null());
+    assert!(row.get("via").is_none());
+    assert_eq!(row["needs"]["kind"], "fs");
+}
