@@ -1,0 +1,39 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "f35b06b691afd8a219b29339109776a393cf539e",
+  "blocking_findings": [],
+  "content_digest": "sha256:f55cd90c4139de245071a805d4b9a523c0af0dcdf0015079f2d46f716058978b",
+  "head_repository": "Navigata1/garnet",
+  "head_repository_id": 1220086908,
+  "pull_request_id": 6076278485,
+  "pull_request_number": 654,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Content proof binds reviewed_head 2cabf5ece631128c22506330d278afa57186215c (tree 082f6402e55cdfb139272198bda0db67f15f58b0) on f35b06b691afd8a219b29339109776a393cf539e and does not extend or backdate reviewed_head coverage. Google Gemini 4 Neon approved the predecessor source for CI on both Standards and Spec. Verdict SHA-256 4089d1336f0d4920794c7cbb837728ef891750be27ebdbf6dc0b8d4a1dbae61d. IDC-Trust-Review approved that exact predecessor in review 6521297223 at 2026-12-27T12:37:25Z. CI 52109488052 passed on attempt 1, including trust step 104 in job 161128903170 and cargo test on macOS. Across workflows, 25 of 31 required checks passed. GitHub canceled five jobs before assigning a runner. Their annotations report hosted macOS arm64 capacity constraints. No steps ran in those jobs. The affected jobs were Determinism 161129751473, Studio Trust 161128900726, Apple CLI packages 161128900623 and 161128900539, and agentic dogfood 161128900254. The dependent cross-OS comparison 161136290730 was skipped. The separate optional Base-controlled trust workflow 52109484756 reported startup_failure without starting a job. No rerun or U-59 exception was used for this predecessor. This successor preserves the three earlier records and changes no compiler, policy or workflow bytes. The existing editor discrepancy on calls before :: also occurs on main and remains outside this opt-in compiler review. The review_state field specifies a required future condition. The new record-containing commit requires fresh independent review, authenticated decisive IDC-Trust-Review approval, all required checks and dual owner readback. No approval or CI credit transfers. No merge, release or bypass is asserted.",
+  "review_state": "APPROVED",
+  "reviewed_head": "2cabf5ece631128c22506330d278afa57186215c",
+  "reviewed_tree": "082f6402e55cdfb139272198bda0db67f15f58b0",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "garnet-check-v0.3/src/capability_surface.rs",
+    "garnet-check-v0.3/src/caps_graph.rs",
+    "garnet-cli/src/bin/garnet.rs",
+    "garnet-cli/src/bound_source.rs",
+    "garnet-cli/src/cap_manifest.rs",
+    "garnet-cli/src/cmd/caps.rs",
+    "garnet-cli/src/cmd/check_trace.rs",
+    "garnet-cli/src/cmd/diff_caps_review.rs",
+    "garnet-cli/src/cmd/mod.rs",
+    "garnet-cli/src/edition_manifest.rs",
+    "garnet-cli/src/manifest.rs"
+  ],
+  "verdict": "pass"
+}
