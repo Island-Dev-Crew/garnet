@@ -167,6 +167,15 @@ pub struct CapsStep {
     label: String,
 }
 
+/// A partial route stops at the incoming call to the first non-unique target.
+/// The body at that key cannot establish any following edge.
+pub enum CapsRoute {
+    AmbiguousOwner,
+    AmbiguousTarget(Vec<CapsStep>),
+    Unresolved,
+    Resolved(Vec<CapsStep>, CapsStep),
+}
+
 /// Additional graph data for opt-in static traces only. A graph key can
 /// represent more than one declaration, such as names in nested modules.
 /// Only unambiguous keys have a definition span.
@@ -195,18 +204,22 @@ impl CapsTrace {
         self.definitions.get(key).copied().flatten()
     }
 
-    /// The terminal primitive and the ordered graph edges leading to it.
-    /// Do not publish a specific call in an ambiguous caller.
-    pub fn source(&mut self, caller: &str, missing: &str) -> Option<(CapsStep, Vec<CapsStep>)> {
-        let (mut end, mut path) = self.graph.trace_cap_source(caller, missing)?;
-        let mut anchored = self.definition(caller).is_some();
-        for step in path.iter_mut().chain(std::iter::once(&mut end)) {
-            if !anchored {
-                step.call_site = None;
-            }
-            anchored = self.definition(&step.target).is_some();
+    /// Check the full route before a display can elide any intermediate steps.
+    pub fn source(&mut self, caller: &str, missing: &str) -> CapsRoute {
+        if self.definition(caller).is_none() {
+            return CapsRoute::AmbiguousOwner;
         }
-        Some((end, path))
+        let Some((end, mut path)) = self.graph.trace_cap_source(caller, missing) else {
+            return CapsRoute::Unresolved;
+        };
+        if let Some(index) = path
+            .iter()
+            .position(|step| self.definition(&step.target).is_none())
+        {
+            path.truncate(index + 1);
+            return CapsRoute::AmbiguousTarget(path);
+        }
+        CapsRoute::Resolved(path, end)
     }
 }
 

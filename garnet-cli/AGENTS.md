@@ -114,6 +114,8 @@ Owns the `garnet` binary, subcommand routing, template embedding, deterministic 
   Ranges use zero-based UTF-16. Function precision anchors a definition.
   Each hop has a separate `call_range`. Missing ranges stay null, including
   fragment-local call sites. `method_by_name` indicates an approximation.
+  A missing permission remains a diagnostic even when its path is incomplete.
+  Stop at the first ambiguous target and omit the path for an ambiguous owner.
   Keep the over-catch and bounded-loop ordinal joins in sync with
   `garnet-check` and rerun `review_flags` and `check_trace` after edits.
 - `caps --review-profile PATH` emits `garnet.declarations/1` from the same

@@ -52,6 +52,8 @@ Owns safe-mode validation, CapCaps propagation, borrow/safety checks, and depend
   for the checker's graph keys. A definition is only known for a unique
   key. Each edge retains its first recorded site or null when unavailable.
   An interpolation's fragment span is never a file offset.
+  CapsRoute checks the complete path for a duplicate key before elision.
+  Never report the body of an ambiguous target or a continuation through it.
   Mark name-based method resolution explicitly. Preserve the existing
   diagnostic order and human path labels. `cmd/check_trace.rs` associates
   over-catch and bounded-loop spans with `check_module` errors by variant

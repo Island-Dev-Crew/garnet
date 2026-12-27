@@ -1,6 +1,9 @@
 //! Source-bound static diagnostics. No execution, cache, edits or grants.
 use crate::diagnostics::{from_parse_error, Severity};
-use garnet_check::{caps_graph::CapsTrace, CheckError};
+use garnet_check::{
+    caps_graph::{CapsRoute, CapsTrace},
+    CheckError,
+};
 use garnet_parser::{ast::Module, token::Span};
 use serde_json::{json, Value};
 use std::{path::Path, process::ExitCode};
@@ -96,7 +99,14 @@ fn check(module: &Module, positions: &Positions<'_>) -> (u8, Vec<Value>) {
                 let graph = trace.get_or_insert_with(|| CapsTrace::new(module));
                 positions.anchor(&mut row, graph, fn_name);
                 row["needs"] = json!({"kind":missing});
-                if let Some((primitive, path)) = graph.source(fn_name, missing) {
+                let (resolution, path, primitive) = match graph.source(fn_name, missing) {
+                    CapsRoute::AmbiguousOwner => ("ambiguous_owner", Vec::new(), None),
+                    CapsRoute::AmbiguousTarget(path) => ("ambiguous_target", path, None),
+                    CapsRoute::Unresolved => ("unresolved", Vec::new(), None),
+                    CapsRoute::Resolved(path, end) => ("static", path, Some(end)),
+                };
+                row["resolution"] = json!(resolution);
+                if !path.is_empty() || primitive.is_some() {
                     let mut via = Vec::new();
                     for (i, step) in path.iter().enumerate() {
                         // Bound deep chains without implying a false edge.
@@ -110,8 +120,10 @@ fn check(module: &Module, positions: &Positions<'_>) -> (u8, Vec<Value>) {
                             via.push(hop);
                         }
                     }
-                    via.push(json!({"primitive":primitive.target,"resolution":primitive.resolution,"range":null,
-                        "call_range":primitive.call_site.map(|s|positions.range(s))}));
+                    if let Some(primitive) = primitive {
+                        via.push(json!({"primitive":primitive.target,"resolution":primitive.resolution,"range":null,
+                            "call_range":primitive.call_site.map(|s|positions.range(s))}));
+                    }
                     row["via"] = Value::Array(via);
                 }
             }
