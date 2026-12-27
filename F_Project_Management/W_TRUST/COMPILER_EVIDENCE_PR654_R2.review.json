@@ -1,0 +1,39 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "f35b06b691afd8a219b29339109776a393cf539e",
+  "blocking_findings": [],
+  "content_digest": "sha256:f55cd90c4139de245071a805d4b9a523c0af0dcdf0015079f2d46f716058978b",
+  "head_repository": "Navigata1/garnet",
+  "head_repository_id": 1220086908,
+  "pull_request_id": 6076278485,
+  "pull_request_number": 654,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Content proof binds reviewed_head 177c2578f4927d21dce0e836f16476780d830408 (tree a3db466996a0574754e1882656b9d69921dde98f) on f35b06b691afd8a219b29339109776a393cf539e and does not extend or backdate reviewed_head coverage. Google Gemini 4 Neon approved the source and the first record on both Spec and Standards. Verdict SHA-256 12872ceb09341e5757bc18cf86085194f6b691d16f0433d6390d7746e06ff10c. This linear successor preserves that record. On the reviewed head 22 of 31 required checks passed. CI run 52076188147 failed agent documentation contracts job 161022023127 at step 104 because the authenticated decisive review from the recorded independent reviewer was absent. There was no eligibility artifact. Four required checks were skipped and the three OS test jobs never expanded. VS Code extension run 52076188171 cancelled Build VSIX (macos-latest) job 161022022786 before any step ran. GitHub reported hosted macOS arm64 capacity constraints. Base-controlled trust run 52076184237 ended in startup_failure with zero jobs. Its cause remains unknown. No reruns requested. On that same reviewed head, ./scripts/package_garnet_vscode_extension.sh --output-dir <fresh-directory> passed on macOS arm64 with Rust 1.95.0, Node v24.15.0 and npm 11.12.1. All four manifest checks passed locally. VSIX SHA-256 92916db8d46c739384cbadb4ab0f05644e34fd5dca7aa41d95f0f69b055ede3a. The embedded extension/server/garnet-lsp matched the release binary byte for byte, SHA-256 89a7b4108862e3d8a63b7816f98e5286e9d58aed07d8e7591fc2155cc67cb61b. This establishes local packaging only. Fresh hosted checks, an authenticated decisive IDC-Trust-Review approval at the exact record-containing head and owner readback are outstanding. The review_state field specifies a required future condition. No GitHub approval, release or exception to role separation is asserted.",
+  "review_state": "APPROVED",
+  "reviewed_head": "177c2578f4927d21dce0e836f16476780d830408",
+  "reviewed_tree": "a3db466996a0574754e1882656b9d69921dde98f",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "garnet-check-v0.3/src/capability_surface.rs",
+    "garnet-check-v0.3/src/caps_graph.rs",
+    "garnet-cli/src/bin/garnet.rs",
+    "garnet-cli/src/bound_source.rs",
+    "garnet-cli/src/cap_manifest.rs",
+    "garnet-cli/src/cmd/caps.rs",
+    "garnet-cli/src/cmd/check_trace.rs",
+    "garnet-cli/src/cmd/diff_caps_review.rs",
+    "garnet-cli/src/cmd/mod.rs",
+    "garnet-cli/src/edition_manifest.rs",
+    "garnet-cli/src/manifest.rs"
+  ],
+  "verdict": "pass"
+}
