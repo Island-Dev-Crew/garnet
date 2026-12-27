@@ -1,0 +1,39 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "f35b06b691afd8a219b29339109776a393cf539e",
+  "blocking_findings": [],
+  "content_digest": "sha256:f55cd90c4139de245071a805d4b9a523c0af0dcdf0015079f2d46f716058978b",
+  "head_repository": "Navigata1/garnet",
+  "head_repository_id": 1220086908,
+  "pull_request_id": 6076278485,
+  "pull_request_number": 654,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Content proof binds reviewed_head 2bf1c0a9b96404bab613f3e6d47f801eab70c279 (tree da62ff96be00f8731e0f96851b736a75f7b18832) on f35b06b691afd8a219b29339109776a393cf539e and does not extend or backdate reviewed_head coverage. Google Gemini 4 Neon approved both Spec and Standards on the source and its first two records. Verdict SHA-256 feb3531164e7f623615114a062625032e5098a1927b056dda065ed633d7561a5. This successor preserves both earlier records. Attempt 1 of CI run 52099525153 passed 23 of 31 required checks, including both VSIX builds in workflow 52099525143. Job 161096940198 failed at step 104 before the designated independent review arrived. No eligibility receipt was produced. IDC-Trust-Review approved that exact predecessor in GitHub review 6521088935 at 2026-12-27T11:52:25Z. The PR left draft and the reviewer initiated the single interim rerun. The reviewer was also the carrier. This was the disclosed interim practice in AGENTS.md. It did not meet U-59 role separation or receipt requirements. Attempt 2 passed the rolling review in job 161112936813 and both Linux and Windows workspace tests. Eight of nine CI jobs and 30 of 31 required checks passed. GitHub cancelled cargo test (macos-latest), job 161113470496, before runner assignment. The annotations identify hosted macOS capacity constraints. No test step ran. There is no macOS test verdict or third attempt. The separate Base-controlled trust workflow 52099524981 stopped before any job with startup_failure. GitHub attributed this and the prior failure 52076184237 to its default policy for pull_request_target on public repositories. There is no change to policy, compiler, editor or workflow bytes in this record. This review covers the opt-in compiler surfaces. An existing discrepancy between the CLI and editor on calls before :: was reproduced on main and is outside this change. The new record requires its own independent source review, authenticated decisive IDC-Trust-Review approval of the exact record-containing head, fresh required checks and dual owner readback. The review_state field specifies a required future condition. No earlier approval or CI result transfers to the successor. No release, bypass or formal exception is asserted.",
+  "review_state": "APPROVED",
+  "reviewed_head": "2bf1c0a9b96404bab613f3e6d47f801eab70c279",
+  "reviewed_tree": "da62ff96be00f8731e0f96851b736a75f7b18832",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "garnet-check-v0.3/src/capability_surface.rs",
+    "garnet-check-v0.3/src/caps_graph.rs",
+    "garnet-cli/src/bin/garnet.rs",
+    "garnet-cli/src/bound_source.rs",
+    "garnet-cli/src/cap_manifest.rs",
+    "garnet-cli/src/cmd/caps.rs",
+    "garnet-cli/src/cmd/check_trace.rs",
+    "garnet-cli/src/cmd/diff_caps_review.rs",
+    "garnet-cli/src/cmd/mod.rs",
+    "garnet-cli/src/edition_manifest.rs",
+    "garnet-cli/src/manifest.rs"
+  ],
+  "verdict": "pass"
+}
