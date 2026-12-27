@@ -1,0 +1,39 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "f35b06b691afd8a219b29339109776a393cf539e",
+  "blocking_findings": [],
+  "content_digest": "sha256:f55cd90c4139de245071a805d4b9a523c0af0dcdf0015079f2d46f716058978b",
+  "head_repository": "Navigata1/garnet",
+  "head_repository_id": 1220086908,
+  "pull_request_id": 6076278485,
+  "pull_request_number": 654,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Content proof binds reviewed_head d4f1c88added69e70b38761d4e6c4764e08801b6 (tree 71271da22534a2a77627b9e2b0b58d964cca9936) on f35b06b691afd8a219b29339109776a393cf539e and does not extend or backdate reviewed_head coverage. IDC-Trust-Review approved predecessor bda9b2b3c88adbec5c61c0bd83b8b3e74c4e33b7 in review 6523535426 at 2026-12-27T20:19:25Z. Its first CI attempt 52165779384 passed trust step 104 in job 161309014652 but failed overall. Across workflows 27 of 31 required checks passed. Studio cargo-deny 161309014723 rejected yanked field-offset 0.3.6. Ubuntu test 161309751265 reported BrokenPipe while writing to the exiting REPL. GitHub cancelled macOS determinism 161309776260 before assignment and skipped the dependent comparison. The optional base-controlled workflow failed at startup with zero jobs. No rerun or U-59 exception was used. The repair updates only the Studio lock to field-offset 0.3.8 and avoids the stdin race in the preload regression test while requiring exit 1 and the overflow diagnostic. The runtime, policies, runner selection and prior five records are unchanged. Gemini 4 Neon approved only this two-commit repair delta on Standards and Spec. Verdict SHA-256 5f2e01f226456219dbc205b7f6921cda2ea1098d748fed116b487ef9c93c4c26. The existing editor discrepancy on calls before :: also occurs on main and remains outside this opt-in compiler review. The review_state field specifies a required future condition. The complete new record-containing head needs fresh independent review, authenticated IDC-Trust-Review approval, all required checks and dual owner readback. No earlier approval or CI credit transfers. No merge, release or bypass is asserted.",
+  "review_state": "APPROVED",
+  "reviewed_head": "d4f1c88added69e70b38761d4e6c4764e08801b6",
+  "reviewed_tree": "71271da22534a2a77627b9e2b0b58d964cca9936",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "garnet-check-v0.3/src/capability_surface.rs",
+    "garnet-check-v0.3/src/caps_graph.rs",
+    "garnet-cli/src/bin/garnet.rs",
+    "garnet-cli/src/bound_source.rs",
+    "garnet-cli/src/cap_manifest.rs",
+    "garnet-cli/src/cmd/caps.rs",
+    "garnet-cli/src/cmd/check_trace.rs",
+    "garnet-cli/src/cmd/diff_caps_review.rs",
+    "garnet-cli/src/cmd/mod.rs",
+    "garnet-cli/src/edition_manifest.rs",
+    "garnet-cli/src/manifest.rs"
+  ],
+  "verdict": "pass"
+}
