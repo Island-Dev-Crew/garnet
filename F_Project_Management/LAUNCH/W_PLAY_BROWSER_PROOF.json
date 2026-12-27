@@ -1,8 +1,8 @@
 {
   "schema": "garnet.w-play.browser-proof/1",
-  "captured_at": "2026-12-27T06:53:26.561Z",
+  "captured_at": "2026-12-27T07:07:45.318Z",
   "verdict": "pass",
-  "duration_ms": 13194,
+  "duration_ms": 9309,
   "execution": {
     "engine": "playwright-browser-page",
     "browser": "159.0.8154.113",
@@ -11,8 +11,8 @@
     "service_workers": "blocked"
   },
   "git": {
-    "tested_commit": "95cb40b91970075c3bad637ed61127c25734f73d",
-    "tested_tree": "158c58fee7dddce50bea7800a8e5e21fe9d0825e",
+    "tested_commit": "9797a9ad11c9be93d77b7252399abd4f2f7e2ca5",
+    "tested_tree": "4eb2383b689389be60dfc8c17cc7d457788f313a",
     "runtime_inputs_clean": true
   },
   "host": {
@@ -22,7 +22,7 @@
   },
   "package": {
     "schema": "garnet.playground.wasm-package/1",
-    "source_tree_sha256": "d7e02d607584681c9d56c2818f2bd0fde38e412354796d337cc2497a71974c8d",
+    "source_tree_sha256": "aa718d04d72b5bf89b6b9b6c6ce905282137757caed1c99c2c38d7ed554022d5",
     "artifacts": {
       "garnet_wasm.js": {
         "bytes": 6581,
@@ -30,13 +30,13 @@
       },
       "garnet_wasm_bg.wasm": {
         "bytes": 2307169,
-        "sha256": "3125ac7be4267d60dda40ffa3151048004571720e9b0dfddb200819541940f1e"
+        "sha256": "50ef4c485d83adc3d8de4d866a2f7503c7bc398e67a9866d0e6a6b0ae2326b67"
       }
     }
   },
   "runtime_inputs": {
     "schema": "garnet.w-play.runtime-inputs/1",
-    "sha256": "ac3b51e58b20b629204a4870f86379c18363523c1ae57f5bd92fbedfd90c1a95",
+    "sha256": "052e97bbc562fb2a44b1ad4ea37af456894a4f6bcc7f289251fd05dd73f402b1",
     "files": {
       "apps/garnet-studio/package-lock.json": {
         "bytes": 44279,
@@ -136,11 +136,11 @@
       },
       "docs/playground/pkg/garnet_wasm_bg.wasm": {
         "bytes": 2307169,
-        "sha256": "3125ac7be4267d60dda40ffa3151048004571720e9b0dfddb200819541940f1e"
+        "sha256": "50ef4c485d83adc3d8de4d866a2f7503c7bc398e67a9866d0e6a6b0ae2326b67"
       },
       "docs/playground/pkg/provenance.json": {
         "bytes": 8675,
-        "sha256": "31be419309379bfd1b8914de72d885f125e0352f379e5f1639eefd421edf768f"
+        "sha256": "c0c5c037d9ebae85eaf7d4594b4db2b80dcb9f42ba013c419c76e53387c68be4"
       },
       "docs/assets/dev_tools_market_growth_v2_1.png": {
         "bytes": 51317,
