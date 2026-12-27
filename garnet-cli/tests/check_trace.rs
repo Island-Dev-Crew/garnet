@@ -262,3 +262,63 @@ fn duplicate_owner_has_no_route_or_definition() {
     assert!(row.get("via").is_none());
     assert_eq!(row["needs"]["kind"], "fs");
 }
+
+fn main_coverage(src: &str) -> Value {
+    trace(src, 1)["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["function"] == "main" && d["code"] == "check.caps_coverage")
+        .expect("main coverage")
+        .clone()
+}
+
+#[test]
+fn hidden_method_evidence_keeps_its_uncertainty() {
+    let src = r#"
+        @caps() def main() { a() }
+        @caps(fs) def a() { b() }
+        @caps(fs) def b() { c() }
+        @caps(fs) def c() { 1.open() }
+        impl A { @caps(fs) def open(self) { d() } }
+        @caps(fs) def d() { e() }
+        @caps(fs) def e() { f() }
+        @caps(fs) def f() { g() }
+        @caps(fs) def g() { fs::read_file("x") }"#;
+    let row = main_coverage(src);
+    assert_eq!(row["via"][3]["omitted_hops"], 2);
+    assert_eq!(row["resolution"], "method_by_name");
+    let ambiguous = main_coverage(&format!("{src}\nimpl B {{ def open(self) {{ 0 }} }}"));
+    assert_eq!(ambiguous["resolution"], "ambiguous_target");
+    assert_eq!(ambiguous["via"].as_array().unwrap().len(), 3);
+    assert!(!ambiguous.to_string().contains("read_file"));
+}
+
+#[test]
+fn multiple_method_owners_never_imply_a_chosen_receiver() {
+    let a = r#"impl A { @caps(fs) def read(self) { fs::read_file("x") } }"#;
+    for b in [
+        r#"impl B { @caps(fs) def read(self) { fs::read_file("y") } }"#,
+        "impl B { def read(self) { 0 } }",
+    ] {
+        for (x, y) in [(a, b), (b, a)] {
+            let row = main_coverage(&format!("{x}\n{y}\n@caps() def main() {{ 1.read() }}"));
+            assert_eq!(row["resolution"], "ambiguous_target");
+            assert_eq!(row["needs"]["kind"], "fs");
+            assert!(row.get("via").is_none());
+            assert_eq!(row["unresolved_call_range"]["start"]["line"], 2);
+        }
+    }
+}
+
+#[test]
+fn qualified_name_fallback_cannot_certify_a_specific_body() {
+    let src = "def make() { fs::read_file(\"x\") }\nimpl R { def make() { 0 } }\n@caps() def main() { R::make() }";
+    let row = main_coverage(src);
+    assert_eq!(row["resolution"], "unresolved");
+    assert!(row.get("via").is_none());
+    assert_eq!(row["unresolved_call_range"]["start"]["line"], 2);
+    let row = main_coverage("@caps() def main() { unknown::read_file(\"x\") }");
+    assert_eq!(row["resolution"], "unresolved");
+    assert!(row.get("via").is_none());
+}
