@@ -44,6 +44,10 @@ Owns safe-mode validation, CapCaps propagation, borrow/safety checks, and depend
 - `capability_surface`/`caps_diff` keep full string fidelity (including
   unknown and wildcard names): a gained unknown capability must still gate
   as authority expansion in diff-caps.
+- Preserve the distinction between the full function traversal and the
+  declared-only capability surface. The former includes functions without
+  caps annotations so declaration review can distinguish annotation loss
+  from function removal. The latter must preserve legacy canonical bytes.
 - Memory declarations charge `mem` (D-04b, cured 2026-09-18). `CapsGraph::build`
   attributes every `memory <kind> ..` declaration (top-level, module, actor)
   to the program entry `main` as a `memory::<kind>` primitive callee, so

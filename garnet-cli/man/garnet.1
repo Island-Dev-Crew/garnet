@@ -69,6 +69,9 @@ Its CapCaps propagator reports an annotated function whose declared
 included; see
 CAPABILITY MODEL for the limits.
 \fB\-\-format json\fR emits structured diagnostics.
+\fB\-\-format trace\fR emits static diagnostic paths, a source digest and
+zero-based UTF-16 ranges. A function range locates its definition.
+An unavailable range is null. No edits or approvals are issued.
 
 .TP
 .B run \fIFILE\fR
@@ -100,6 +103,9 @@ Run the Garnet code examples in \fB///\fR doc comments.
 .B caps \fR[\fB\-\-standard\-profile\fR] \fIPATH\fR
 Emit the capability manifest for \fIPATH\fR, or with
 \fB\-\-standard\-profile\fR the S98 draft standard profile.
+\fB\-\-review\-profile\fR emits \fBgarnet.declarations/1\fR for inspection.
+It requires unambiguous source identities and a complete scan.
+Only annotated functions contribute. No authority is granted.
 
 .TP
 .B diff\-caps \fR[\fB\-\-machine\fR] \fIOLD\fR \fINEW\fR
@@ -107,6 +113,19 @@ Diff two capability surfaces.
 Exits nonzero when \fINEW\fR grants authority \fIOLD\fR did not.
 \fB\-\-machine\fR prints a deterministic single-line JSON verdict for
 automated reviewers.
+
+.PP
+.B diff\-caps \fB\-\-machine \-\-review\fR \fIOLD\fR \fINEW\fR
+Compare declared permissions by function in two files or two source directories.
+A local gain, a function addition or removal, or adding or removing an entire
+caps annotation requests review (exit 1), even when program totals agree.
+An unchanged or narrower set of individual declarations exits 0.
+Both outcomes emit one \fBgarnet.diff\-caps.review/1\fR record.
+An incomplete walk, ambiguous name or invalid input gives no verdict or JSON
+(exit 2). Use clean source directories without skipped folders or linked
+sources. For a single added or removed file, replace both paths with
+\fB\-\-added FILE\fR or \fB\-\-removed FILE\fR. The absent side has a null digest.
+This command grants no access and never approves a change.
 
 .TP
 .B seal \fIFILE\fR

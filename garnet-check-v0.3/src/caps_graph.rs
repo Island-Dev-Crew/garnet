@@ -85,6 +85,7 @@ use crate::capset::CapSet;
 use garnet_parser::ast::{
     ActorItem, Capability, Expr, FnDef, FnMode, Item, Module, Stmt, TypeExpr,
 };
+use garnet_parser::token::Span;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The graph key for a function. Free functions key on their bare name; impl
@@ -157,6 +158,59 @@ pub struct CapsReport {
 pub fn check_caps_coverage(module: &Module) -> CapsReport {
     let mut graph = CapsGraph::build(module);
     graph.verify()
+}
+
+/// Additional graph data for opt-in static traces only. A graph key can
+/// represent more than one declaration (e.g. same name in nested modules).
+/// Only unambiguous keys get a definition span, never a guessed call site.
+pub struct CapsTrace {
+    graph: CapsGraph,
+    definitions: BTreeMap<String, Option<Span>>,
+}
+
+impl CapsTrace {
+    pub fn new(module: &Module) -> Self {
+        let mut trace = Self {
+            graph: CapsGraph::build(module),
+            definitions: BTreeMap::new(),
+        };
+        trace.index(&module.items);
+        trace
+    }
+
+    fn index(&mut self, items: &[Item]) {
+        for item in items {
+            match item {
+                Item::Fn(f) => self.record(None, f),
+                Item::Module(m) => self.index(&m.items),
+                Item::Impl(block) => {
+                    let owner = type_label(&block.target);
+                    for f in &block.methods {
+                        self.record(Some(&owner), f);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn record(&mut self, owner: Option<&str>, f: &FnDef) {
+        self.definitions
+            .entry(fn_key(owner, &f.name))
+            .and_modify(|span| *span = None)
+            .or_insert(Some(f.span));
+    }
+
+    pub fn definition(&self, key: &str) -> Option<Span> {
+        self.definitions.get(key).copied().flatten()
+    }
+
+    /// Representative primitive and ordered graph keys between caller and
+    /// primitive. Method edges retain the checker's name-based approximation.
+    pub fn source(&mut self, caller: &str, missing: &str) -> Option<(String, Vec<String>)> {
+        self.graph
+            .trace_path(caller, missing, |_, target| target.to_owned())
+    }
 }
 
 // ── Internal state ─────────────────────────────────────────────────
@@ -868,6 +922,15 @@ impl CapsGraph {
     /// Iterative with an explicit frontier: depth is bounded by the number of
     /// functions, never by the Rust stack (the deep-chain regression test).
     fn trace_cap_source(&mut self, fn_name: &str, missing: &str) -> Option<(String, Vec<String>)> {
+        self.trace_path(fn_name, missing, |label, _| label)
+    }
+
+    fn trace_path(
+        &mut self,
+        fn_name: &str,
+        missing: &str,
+        hop: impl Fn(String, &str) -> String,
+    ) -> Option<(String, Vec<String>)> {
         let mut visited: BTreeSet<String> = BTreeSet::new();
         visited.insert(fn_name.to_string());
         // Each frame: the function being scanned and its pending callee hops
@@ -889,7 +952,7 @@ impl CapsGraph {
             if !visited.insert(target.clone()) {
                 continue;
             }
-            path.push(label);
+            path.push(hop(label, &target));
             frames.push(self.reaching_hops(&target, missing));
         }
         None

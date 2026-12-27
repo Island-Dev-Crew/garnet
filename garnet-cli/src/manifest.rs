@@ -455,7 +455,7 @@ pub fn signing_key_from_hex(hex: &str) -> Result<ed25519_dalek::SigningKey, Stri
 
 // ── Hex encode / decode ───────────────────────────────────────────────
 
-fn hex_encode(bytes: &[u8]) -> String {
+pub(crate) fn hex_encode(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len() * 2);
     for b in bytes {
         let _ = write!(out, "{b:02x}");

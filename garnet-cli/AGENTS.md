@@ -95,6 +95,26 @@ Owns the `garnet` binary, subcommand routing, template embedding, deterministic 
   exit codes, scoped to the declared surface only (no bounds-delta claim;
   bound annotations are not part of the caps surface). On exit 2
   (usage/parse error) no JSON is emitted — stdout empty, error on stderr.
+- The opt-in `diff-caps --machine --review` has its own
+  `garnet.diff-caps.review/1` contract. Never route existing gates through
+  it implicitly. It compares qualified syntactic labels per relative file,
+  retaining functions without annotations. Added or removed functions,
+  gains and annotation churn request human review (1). A stable declaration
+  surface or a pure narrowing returns 0. Neither authorizes code. Invalid
+  input, duplicate labels, repeated caps annotations, skipped directories
+  or linked source files return 2 with no JSON. This also applies to
+  unsupported impl identities and owner collisions. Old and new source digests
+  identify parsed bytes. Confirm authorship separately. Run the diff_caps_review tests
+  alongside diff_caps and man_page before changing this surface.
+- For file additions and removals, pass `--added FILE` or `--removed FILE`
+  after `diff-caps --machine --review`. A missing side has a null digest.
+  `check --format trace FILE` reports static diagnostics without running code.
+  Ranges use zero-based UTF-16. Function precision anchors a definition.
+  Missing ranges stay null. Method resolution follows the checker's name approximation.
+- `caps --review-profile PATH` emits `garnet.declarations/1` from the same
+  complete scan. It retains the draft scope, producer and limitations.
+  Never use a review record to grant runtime permissions. Keep
+  `caps --standard-profile` and existing gate outputs byte-stable.
 - The shared collector (`cmd::verify_gate::collect_targets`) must not hide
   DECLARED authority behind a directory name (crown C B-1). Skips are matched
   by NAME — a convention, not a verified ownership fact: `target`, `.git`,

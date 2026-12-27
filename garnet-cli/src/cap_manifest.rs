@@ -196,7 +196,7 @@ fn surface_from_targets(path: &Path, targets: &[PathBuf]) -> Result<CapabilitySu
 ///
 /// A path that is not valid UTF-8 is an error, not a lossy label: two such
 /// files could otherwise share one label and merge their functions' names.
-fn file_label(root: &Path, target: &Path) -> Result<String, String> {
+pub(crate) fn file_label(root: &Path, target: &Path) -> Result<String, String> {
     let rel = target.strip_prefix(root).unwrap_or(target);
     rel.components()
         .map(|c| {
