@@ -124,3 +124,56 @@ fn structural_change_names_inaccessible_input_instead_of_blame_on_usage() {
         }
     }
 }
+
+#[test]
+fn declaration_profile_preserves_roles_and_excludes_unannotated_functions() {
+    use serde_json::{json, Value};
+    let tmp = tempfile::tempdir().unwrap();
+    let f = tmp.path().join("decl.garnet");
+    std::fs::write(&f,"module db { impl C { @caps(net, fs, net) def read(self) { 0 } } }\n@caps() def clean() { 0 }\ndef implicit() { fs::read_file(\"x\") }").unwrap();
+    let run =
+        |name: &std::path::Path| invoke(&["caps", "--review-profile", name.to_str().unwrap()]);
+    for (input, prefix) in [(tmp.path(), "decl.garnet::"), (f.as_path(), "")] {
+        let out = run(input);
+        assert_eq!(out.status.code(), Some(0), "{out:?}");
+        let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(v["schema"], "garnet.declarations/1");
+        assert_eq!(v["role"], "declarations");
+        assert_eq!(v["approval"], false);
+        assert_eq!(v["status"], "draft-reference-seed");
+        assert_eq!(v["producer"]["name"], "garnet");
+        assert_eq!(
+            v["surface"],
+            json!({
+                "aggregate":["fs","net"],"wildcard":false,"entries":[
+                 {"kind":"function","name":format!("{prefix}clean"),"source_span":null,"capabilities":[]},
+                 {"kind":"function","name":format!("{prefix}db::C::read"),"source_span":null,"capabilities":["fs","net"]}]
+            })
+        );
+        for key in [
+            "permissions",
+            "grants",
+            "entries",
+            "derived_from",
+            "ambient",
+            "blind",
+        ] {
+            assert!(v.get(key).is_none());
+        }
+    }
+    for src in [
+        "def f() { 0 }\ndef f() { 0 }",
+        "@caps() @caps(fs) def f() { 1 }",
+        "def f(",
+    ] {
+        std::fs::write(&f, src).unwrap();
+        let out = run(&f);
+        assert_eq!(out.status.code(), Some(2));
+        assert!(out.stdout.is_empty());
+    }
+    std::fs::write(&f, "@caps() def f() { 1 }").unwrap();
+    std::fs::create_dir(tmp.path().join("target")).unwrap();
+    let out = run(tmp.path());
+    assert_eq!(out.status.code(), Some(2));
+    assert!(out.stdout.is_empty());
+}

@@ -214,3 +214,33 @@ fn raw_bytes_and_framed_review_digests_cover_each_side() {
         assert_eq!(doc["files_sha256"][i][""], expected);
     }
 }
+
+#[test]
+fn functionless_file_changes_are_structural_even_with_a_flat_surface() {
+    let tmp = tempfile::tempdir().unwrap();
+    let a = tmp.path().join("a");
+    let b = tmp.path().join("b");
+    for dir in [&a, &b] {
+        std::fs::create_dir(dir).unwrap();
+        std::fs::write(dir.join("main.garnet"), "@caps() def main() { 0 }").unwrap();
+    }
+    std::fs::write(b.join("load.garnet"), "let value = 1\n").unwrap();
+    std::fs::write(b.join("empty.garnet"), "").unwrap();
+    for (old, new, kind) in [(&a, &b, "file_added"), (&b, &a, "file_removed")] {
+        let doc = review(old, new, 1);
+        assert_eq!(doc["changes"], json!([]));
+        assert_eq!(
+            doc["file_changes"],
+            json!([
+                {"file":"empty.garnet","kind":kind},{"file":"load.garnet","kind":kind}
+            ])
+        );
+        assert_eq!(doc["gained"], json!([]));
+        assert_eq!(doc["lost"], json!([]));
+    }
+    assert_eq!(review(&b, &b, 0)["file_changes"], json!([]));
+    assert_eq!(
+        pair("def f() { 1 }", "def f() { 2 }", 0)["file_changes"],
+        json!([])
+    );
+}

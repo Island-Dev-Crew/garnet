@@ -120,3 +120,90 @@ fn unreadable_file_has_no_source_bound_trace() {
     assert!(out.stdout.is_empty());
     assert!(String::from_utf8_lossy(&out.stderr).contains("failed to read"));
 }
+
+#[test]
+fn method_approximation_has_a_call_site_separate_from_the_definition() {
+    let src="impl A { @caps(fs) def go(self) { fs::read_file(\"file\") } }\n@caps()\ndef main() { 1.go() }";
+    let doc = trace(src, 1);
+    let row = doc["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["function"] == "main")
+        .unwrap();
+    let hop = &row["via"][0];
+    assert_eq!(hop["function"], "A::go");
+    assert_eq!(hop["resolution"], "method_by_name");
+    assert_eq!(hop["range"]["start"]["line"], 0);
+    assert_eq!(hop["call_range"]["start"], json!({"line":2,"character":13}));
+    assert_eq!(row["via"][1]["resolution"], "primitive");
+    assert_eq!(row["via"][1]["call_range"]["start"]["line"], 0);
+    assert!(row["via"][1]["range"].is_null());
+}
+
+#[test]
+fn long_calls_omit_the_middle_without_claiming_an_edge() {
+    let mut src = String::from("@caps()\ndef main() { f1() }\n");
+    for i in 1..9 {
+        src.push_str(&format!("@caps(fs) def f{i}() {{ f{}() }}\n", i + 1));
+    }
+    src.push_str("@caps(fs) def f9() { fs::read_file(\"x\") }");
+    let doc = trace(&src, 1);
+    let path = &doc["diagnostics"][0]["via"];
+    assert_eq!(path.as_array().unwrap().len(), 8);
+    assert_eq!(path[2]["function"], "f3");
+    assert_eq!(path[3], json!({"omitted_hops":3,"range":null}));
+    assert_eq!(path[4]["function"], "f7");
+    assert_eq!(path[4]["call_range"]["start"]["line"], 7);
+    assert_eq!(path[7]["primitive"], "fs::read_file");
+}
+
+#[test]
+fn invalid_editions_and_links_never_get_a_clean_trace() {
+    let tmp = tempfile::tempdir().unwrap();
+    let file = tmp.path().join("main.garnet");
+    std::fs::write(&file, "@caps() def main() { 1 }").unwrap();
+    let run = |p: &std::path::Path| {
+        Command::new(env!("CARGO_BIN_EXE_garnet"))
+            .args(["check", "--format", "trace"])
+            .arg(p)
+            .output()
+            .unwrap()
+    };
+    let manifest = tmp.path().join("Garnet.toml");
+    std::fs::write(&manifest, "[project]\nedition = \"v9.9\"\n").unwrap();
+    let check_bad = || {
+        let out = run(&file);
+        assert_eq!(out.status.code(), Some(2));
+        let row = &serde_json::from_slice::<Value>(&out.stdout).unwrap()["diagnostics"][0];
+        assert_eq!(row["code"], "manifest.bad_edition");
+        assert_eq!(row.get("range"), Some(&Value::Null));
+    };
+    check_bad();
+    #[cfg(unix)]
+    {
+        let target = tmp.path().join("elsewhere.toml");
+        std::fs::rename(&manifest, &target).unwrap();
+        std::fs::write(&target, "[project]\nedition = \"v1.0\"\n").unwrap();
+        std::os::unix::fs::symlink(&target, &manifest).unwrap();
+        check_bad();
+        let link = tmp.path().join("link.garnet");
+        std::os::unix::fs::symlink(&file, &link).unwrap();
+        let refused = run(&link);
+        assert_eq!(refused.status.code(), Some(2));
+        assert!(refused.stdout.is_empty());
+    }
+}
+
+#[test]
+fn fragment_offsets_never_become_outer_file_call_ranges() {
+    let doc = trace(r#"@caps() def main() { "value #{read_file(:file)}" }"#, 1);
+    let row = doc["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["code"] == "check.caps_coverage")
+        .unwrap();
+    assert_eq!(row["via"][0]["primitive"], "fs::read_file");
+    assert_eq!(row["via"][0].get("call_range"), Some(&Value::Null));
+}
