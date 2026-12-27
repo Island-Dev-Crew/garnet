@@ -54,7 +54,9 @@ Owns safe-mode validation, CapCaps propagation, borrow/safety checks, and depend
   An interpolation's fragment span is never a file offset.
   CapsRoute checks the complete path for a duplicate key before elision.
   Never report the body of an ambiguous target or a continuation through it.
-  Mark name-based method resolution explicitly. Preserve the existing
+  Count all method candidates before filtering by capability. A last-segment
+  fallback for a qualified call does not prove a target. Mark name-based
+  method resolution explicitly, even when hidden by display limits. Preserve the existing
   diagnostic order and human path labels. `cmd/check_trace.rs` associates
   over-catch and bounded-loop spans with `check_module` errors by variant
   and ordinal. A change to any of these passes must update this join and

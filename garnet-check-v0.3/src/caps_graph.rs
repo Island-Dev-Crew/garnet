@@ -43,9 +43,9 @@
 //! ## Impl-method identity
 //!
 //! Impl methods are keyed `Owner::name` (the impl block's target type's last
-//! path segment, e.g. `A::go`), exactly mirroring the S114 capability surface
-//! (the `capability_surface` module) so the graph and the surface AGREE on every
-//! impl-method name. Free (non-impl) functions keep their bare name. Without
+//! path segment, e.g. `A::go`). The declaration surface may retain a longer
+//! qualified owner. Trace lookups use graph keys and reject collisions.
+//! Free (non-impl) functions keep their bare name. Without
 //! this, `impl A { def go() }` and `impl B { def go() }` collided under the
 //! bare key `"go"` and the second overwrote the first — authority was
 //! mis-attributed.
@@ -172,6 +172,10 @@ pub struct CapsStep {
 pub enum CapsRoute {
     AmbiguousOwner,
     AmbiguousTarget(Vec<CapsStep>),
+    /// Multiple method candidates. Keep only the prefix before dispatch.
+    AmbiguousMethod(Vec<CapsStep>, Option<Span>),
+    /// A last-segment lookup does not identify the written qualified path.
+    QualifiedFallback(Vec<CapsStep>, Option<Span>),
     Unresolved,
     Resolved(Vec<CapsStep>, CapsStep),
 }
@@ -212,12 +216,23 @@ impl CapsTrace {
         let Some((end, mut path)) = self.graph.trace_cap_source(caller, missing) else {
             return CapsRoute::Unresolved;
         };
-        if let Some(index) = path
-            .iter()
-            .position(|step| self.definition(&step.target).is_none())
-        {
-            path.truncate(index + 1);
-            return CapsRoute::AmbiguousTarget(path);
+        for (index, step) in path.iter().enumerate() {
+            let site = step.call_site;
+            if step.resolution == "qualified_fallback" {
+                path.truncate(index);
+                return CapsRoute::QualifiedFallback(path, site);
+            }
+            if step.resolution == "ambiguous_method" {
+                path.truncate(index);
+                return CapsRoute::AmbiguousMethod(path, site);
+            }
+            if self.definition(&step.target).is_none() {
+                path.truncate(index + 1);
+                return CapsRoute::AmbiguousTarget(path);
+            }
+        }
+        if end.resolution == "qualified_fallback" {
+            return CapsRoute::QualifiedFallback(path, end.call_site);
         }
         CapsRoute::Resolved(path, end)
     }
@@ -227,7 +242,24 @@ impl CapsTrace {
 
 // Store one representative call per callee in the exact order formerly used
 // by the callee set. Synthetic inputs and nested parser fragments lack a file site.
-type Calls = BTreeMap<CalleeRef, Option<Span>>;
+type Calls = BTreeMap<CalleeRef, CallSite>;
+
+#[derive(Clone, Copy, Default)]
+struct CallSite {
+    span: Option<Span>,
+    fallback: bool,
+}
+
+impl CallSite {
+    fn of(callee: &Expr, edge: &CalleeRef, span: Span) -> Self {
+        let fallback = matches!(callee, Expr::Path(parts, _) if parts.len() > 1
+            && !matches!(edge, CalleeRef::Primitive(key) if key == &parts.join("::")));
+        Self {
+            span: Some(span),
+            fallback,
+        }
+    }
+}
 
 struct CapsGraph {
     /// fn key → set of callee names (user fns + primitives by their
@@ -377,7 +409,7 @@ impl CapsGraph {
             collect_memory_declaration_rows(&module.items, &mut rows);
             let main = graph.callees.entry("main".to_string()).or_default();
             for row in rows {
-                main.entry(CalleeRef::Primitive(row)).or_insert(None);
+                main.entry(CalleeRef::Primitive(row)).or_default();
             }
         }
 
@@ -519,7 +551,8 @@ impl CapsGraph {
         match e {
             Expr::Call { callee, args, .. } => {
                 if let Some(cref) = self.resolve_callee(callee) {
-                    out.entry(cref).or_insert(Some(e.span()));
+                    let site = CallSite::of(callee, &cref, e.span());
+                    out.entry(cref).or_insert(site);
                 }
                 // Walk the callee expr in case it's more complex (e.g. a
                 // closure expression or a field access whose RHS is itself a
@@ -543,7 +576,10 @@ impl CapsGraph {
                 // recursing into receiver + args so nested free-function calls
                 // are still captured.
                 out.entry(CalleeRef::MethodByName(method.clone()))
-                    .or_insert(Some(e.span()));
+                    .or_insert(CallSite {
+                        span: Some(e.span()),
+                        fallback: false,
+                    });
                 self.walk_expr_for_callees(receiver, out);
                 for a in args {
                     self.walk_expr_for_callees(a, out);
@@ -553,7 +589,8 @@ impl CapsGraph {
                 self.walk_expr_for_callees(lhs, out);
                 if *op == garnet_parser::ast::BinOp::Pipeline {
                     if let Some(target) = self.resolve_callee(rhs) {
-                        out.entry(target).or_insert(Some(rhs.span()));
+                        let site = CallSite::of(rhs, &target, rhs.span());
+                        out.entry(target).or_insert(site);
                     }
                 }
                 self.walk_expr_for_callees(rhs, out);
@@ -700,8 +737,8 @@ impl CapsGraph {
                         // callee but never expose fragment offsets in the outer file.
                         let mut fragment = Calls::new();
                         self.walk_block(&f.body, &mut fragment);
-                        for key in fragment.into_keys() {
-                            out.entry(key).or_insert(None);
+                        for (key, site) in fragment {
+                            out.entry(key).or_insert(CallSite { span: None, ..site });
                         }
                     }
                 }
@@ -976,12 +1013,16 @@ impl CapsGraph {
     fn reaching_hops(&mut self, fn_name: &str, missing: &str) -> Vec<CapsStep> {
         let callees = self.callees.get(fn_name).cloned().unwrap_or_default();
         let mut hops = Vec::new();
-        for (callee, call_site) in callees {
+        for (callee, site) in callees {
             let step = |label, target, resolution| CapsStep {
                 label,
                 target,
-                call_site,
-                resolution,
+                call_site: site.span,
+                resolution: if site.fallback {
+                    "qualified_fallback"
+                } else {
+                    resolution
+                },
             };
             match callee {
                 CalleeRef::Primitive(ref key) => {
@@ -1002,13 +1043,15 @@ impl CapsGraph {
                 }
                 CalleeRef::MethodByName(ref method) => {
                     let targets = self.method_index.get(method).cloned().unwrap_or_default();
+                    // Count all candidates before filtering by capability.
+                    let resolution = if targets.len() > 1 {
+                        "ambiguous_method"
+                    } else {
+                        "method_by_name"
+                    };
                     for target in targets {
                         if self.transitive_caps(&target).contains(missing) {
-                            hops.push(step(
-                                format!(".{method}() → {target}"),
-                                target,
-                                "method_by_name",
-                            ));
+                            hops.push(step(format!(".{method}() → {target}"), target, resolution));
                         }
                     }
                 }

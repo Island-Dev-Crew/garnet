@@ -102,8 +102,23 @@ fn check(module: &Module, positions: &Positions<'_>) -> (u8, Vec<Value>) {
                 let (resolution, path, primitive) = match graph.source(fn_name, missing) {
                     CapsRoute::AmbiguousOwner => ("ambiguous_owner", Vec::new(), None),
                     CapsRoute::AmbiguousTarget(path) => ("ambiguous_target", path, None),
+                    CapsRoute::AmbiguousMethod(path, site) => {
+                        row["unresolved_call_range"] = json!(site.map(|s| positions.range(s)));
+                        ("ambiguous_target", path, None)
+                    }
+                    CapsRoute::QualifiedFallback(path, site) => {
+                        row["unresolved_call_range"] = json!(site.map(|s| positions.range(s)));
+                        ("unresolved", path, None)
+                    }
                     CapsRoute::Unresolved => ("unresolved", Vec::new(), None),
-                    CapsRoute::Resolved(path, end) => ("static", path, Some(end)),
+                    CapsRoute::Resolved(path, end) => {
+                        let kind = if path.iter().any(|s| s.resolution == "method_by_name") {
+                            "method_by_name"
+                        } else {
+                            "static"
+                        };
+                        (kind, path, Some(end))
+                    }
                 };
                 row["resolution"] = json!(resolution);
                 if !path.is_empty() || primitive.is_some() {
@@ -111,7 +126,14 @@ fn check(module: &Module, positions: &Positions<'_>) -> (u8, Vec<Value>) {
                     for (i, step) in path.iter().enumerate() {
                         // Bound deep chains without implying a false edge.
                         if i == 3 && path.len() > 6 {
-                            via.push(json!({"omitted_hops":path.len()-6,"range":null}));
+                            let mut omission = json!({"omitted_hops":path.len()-6,"range":null});
+                            if path[3..path.len() - 3]
+                                .iter()
+                                .any(|s| s.resolution == "method_by_name")
+                            {
+                                omission["method_by_name"] = json!(true);
+                            }
+                            via.push(omission);
                         }
                         if i < 3 || path.len() - i <= 3 {
                             let mut hop = json!({"resolution":step.resolution,

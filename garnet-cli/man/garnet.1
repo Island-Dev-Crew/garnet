@@ -75,7 +75,11 @@ CAPABILITY MODEL for the limits.
 zero-based UTF-16 ranges. A function range locates its definition.
 Each visible path hop carries a separate \fBcall_range\fR. An unavailable
 range is null. A \fBmethod_by_name\fR target is approximate.
+This approximation is marked even when intermediate hops are omitted.
 The route ends at an ambiguous target. An ambiguous owner has no route.
+Multiple method candidates or a qualified name resolved by its last segment
+leave only the preceding hops. In these cases \fBunresolved_call_range\fR
+points to the uncertain call when a source location is available.
 The missing permission is reported in both cases.
 No edits or approvals are issued.
 
