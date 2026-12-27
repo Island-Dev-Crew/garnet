@@ -63,6 +63,8 @@ Parse \fIFILE\fR and print a structural summary.
 
 .TP
 .B check \fR[\fB\-\-suggest\fR] [\fB\-\-format\fR \fBhuman\fR|\fBjson\fR] \fIFILE\fR
+.br
+.B check \fB\-\-format trace\fR \fIFILE\fR
 Run the safe-mode checker.
 Its CapCaps propagator reports an annotated function whose declared
 \fI@caps(...)\fR does not cover what its named call chains reach, cycles
@@ -71,7 +73,9 @@ CAPABILITY MODEL for the limits.
 \fB\-\-format json\fR emits structured diagnostics.
 \fB\-\-format trace\fR emits static diagnostic paths, a source digest and
 zero-based UTF-16 ranges. A function range locates its definition.
-An unavailable range is null. No edits or approvals are issued.
+Each visible path hop carries a separate \fBcall_range\fR. An unavailable
+range is null. A \fBmethod_by_name\fR target is approximate.
+No edits or approvals are issued.
 
 .TP
 .B run \fIFILE\fR
@@ -100,7 +104,7 @@ Run the Garnet code examples in \fB///\fR doc comments.
 .SS Trust spine
 
 .TP
-.B caps \fR[\fB\-\-standard\-profile\fR] \fIPATH\fR
+.B caps \fR[\fB\-\-standard\-profile\fR|\fB\-\-review\-profile\fR] \fIPATH\fR
 Emit the capability manifest for \fIPATH\fR, or with
 \fB\-\-standard\-profile\fR the S98 draft standard profile.
 \fB\-\-review\-profile\fR emits \fBgarnet.declarations/1\fR for inspection.
@@ -117,7 +121,8 @@ automated reviewers.
 .PP
 .B diff\-caps \fB\-\-machine \-\-review\fR \fIOLD\fR \fINEW\fR
 Compare declared permissions by function in two files or two source directories.
-A local gain, a function addition or removal, or adding or removing an entire
+The \fBfile_changes\fR list includes additions and removals of files without functions.
+A local gain, a file or function addition or removal, or adding or removing an entire
 caps annotation requests review (exit 1), even when program totals agree.
 An unchanged or narrower set of individual declarations exits 0.
 Both outcomes emit one \fBgarnet.diff\-caps.review/1\fR record.

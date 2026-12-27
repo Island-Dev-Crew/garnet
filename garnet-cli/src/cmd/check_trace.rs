@@ -98,18 +98,20 @@ fn check(module: &Module, positions: &Positions<'_>) -> (u8, Vec<Value>) {
                 row["needs"] = json!({"kind":missing});
                 if let Some((primitive, path)) = graph.source(fn_name, missing) {
                     let mut via = Vec::new();
-                    for (i, key) in path.iter().enumerate() {
+                    for (i, step) in path.iter().enumerate() {
                         // Bound deep chains without implying a false edge.
                         if i == 3 && path.len() > 6 {
                             via.push(json!({"omitted_hops":path.len()-6,"range":null}));
                         }
                         if i < 3 || path.len() - i <= 3 {
-                            let mut hop = json!({});
-                            positions.anchor(&mut hop, graph, key);
+                            let mut hop = json!({"resolution":step.resolution,
+                                "call_range":step.call_site.map(|s| positions.range(s))});
+                            positions.anchor(&mut hop, graph, &step.target);
                             via.push(hop);
                         }
                     }
-                    via.push(json!({"primitive":primitive, "range":null}));
+                    via.push(json!({"primitive":primitive.target,"resolution":primitive.resolution,"range":null,
+                        "call_range":primitive.call_site.map(|s|positions.range(s))}));
                     row["via"] = Value::Array(via);
                 }
             }
@@ -167,8 +169,6 @@ impl<'a> Positions<'a> {
     fn anchor(&self, row: &mut Value, graph: &CapsTrace, key: &str) {
         row["function"] = json!(key);
         row["range"] = graph.definition(key).map_or(Value::Null, |s| self.range(s));
-        if !row["range"].is_null() {
-            row["precision"] = json!("function");
-        }
+        row["precision"] = json!((!row["range"].is_null()).then_some("function"));
     }
 }

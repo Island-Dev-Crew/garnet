@@ -172,7 +172,23 @@ fn compare(a: Snapshot, b: Snapshot) -> Result<(Value, u8), String> {
     // A relative declaration gain matters even if another function already
     // names that permission. Removing an entire annotation is not narrowing.
     let mut changes = Vec::new();
-    let mut status = u8::from(a.digest.is_none() || b.digest.is_none());
+    // A source file can contain only initialization or memory declarations.
+    // Membership is independent of its functions and never changes the legacy gate.
+    let mut file_changes = Vec::new();
+    for file in a
+        .sha256
+        .keys()
+        .chain(b.sha256.keys())
+        .collect::<BTreeSet<_>>()
+    {
+        let kind = match (a.sha256.contains_key(file), b.sha256.contains_key(file)) {
+            (false, true) => "file_added",
+            (true, false) => "file_removed",
+            _ => continue,
+        };
+        file_changes.push(json!({"file":file,"kind":kind}));
+    }
+    let mut status = u8::from(!file_changes.is_empty());
     let empty = Caps::new();
     for key in a
         .entries
@@ -215,6 +231,7 @@ fn compare(a: Snapshot, b: Snapshot) -> Result<(Value, u8), String> {
             "scope": "declarations",
             "approval": false,
             "files_sha256":[a.sha256,b.sha256],
+            "file_changes":file_changes,
             "sources_blake3": [a.digest, b.digest],
             "exit_code": status,
             "gained": b.aggregate.difference(&a.aggregate).collect::<Vec<_>>(),

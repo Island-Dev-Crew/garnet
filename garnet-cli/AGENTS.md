@@ -98,7 +98,9 @@ Owns the `garnet` binary, subcommand routing, template embedding, deterministic 
 - The opt-in `diff-caps --machine --review` has its own
   `garnet.diff-caps.review/1` contract. Never route existing gates through
   it implicitly. It compares qualified syntactic labels per relative file,
-  retaining functions without annotations. Added or removed functions,
+  retaining functions without annotations. `file_changes` reports additions
+  and removals even for empty sources, separately from `changes` for functions.
+  Added or removed files or functions,
   gains and annotation churn request human review (1). A stable declaration
   surface or a pure narrowing returns 0. Neither authorizes code. Invalid
   input, duplicate labels, repeated caps annotations, skipped directories
@@ -110,7 +112,10 @@ Owns the `garnet` binary, subcommand routing, template embedding, deterministic 
   after `diff-caps --machine --review`. A missing side has a null digest.
   `check --format trace FILE` reports static diagnostics without running code.
   Ranges use zero-based UTF-16. Function precision anchors a definition.
-  Missing ranges stay null. Method resolution follows the checker's name approximation.
+  Each hop has a separate `call_range`. Missing ranges stay null, including
+  fragment-local call sites. `method_by_name` indicates an approximation.
+  Keep the over-catch and bounded-loop ordinal joins in sync with
+  `garnet-check` and rerun `review_flags` and `check_trace` after edits.
 - `caps --review-profile PATH` emits `garnet.declarations/1` from the same
   complete scan. It retains the draft scope, producer and limitations.
   Never use a review record to grant runtime permissions. Keep
