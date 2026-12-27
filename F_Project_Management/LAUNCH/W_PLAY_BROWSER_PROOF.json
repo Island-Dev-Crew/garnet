@@ -1,42 +1,42 @@
 {
   "schema": "garnet.w-play.browser-proof/1",
-  "captured_at": "2026-12-16T15:45:02.751Z",
+  "captured_at": "2026-12-27T06:53:26.561Z",
   "verdict": "pass",
-  "duration_ms": 7751,
+  "duration_ms": 13194,
   "execution": {
     "engine": "playwright-browser-page",
-    "browser": "159.0.8154.60",
+    "browser": "159.0.8154.113",
     "node_global_present": false,
     "runtime_ready": true,
     "service_workers": "blocked"
   },
   "git": {
-    "tested_commit": "5e3f3fa68625e08e42d4b6f02524a16ae7404474",
-    "tested_tree": "b0a5c4b8b532e2f5c5f965de1040354ec50c9ec9",
+    "tested_commit": "95cb40b91970075c3bad637ed61127c25734f73d",
+    "tested_tree": "158c58fee7dddce50bea7800a8e5e21fe9d0825e",
     "runtime_inputs_clean": true
   },
   "host": {
     "os": "darwin",
     "arch": "arm64",
-    "node": "v22.22.3"
+    "node": "v22.22.2"
   },
   "package": {
     "schema": "garnet.playground.wasm-package/1",
-    "source_tree_sha256": "a79736bcb7bcb7c2edd8acdab4e34c78249456b6baab4d8b8d982acd9567d247",
+    "source_tree_sha256": "d7e02d607584681c9d56c2818f2bd0fde38e412354796d337cc2497a71974c8d",
     "artifacts": {
       "garnet_wasm.js": {
         "bytes": 6581,
         "sha256": "bf72509961525b4eb2e0702f41da61b4e8087ceee98787b7a046d83a85791a6d"
       },
       "garnet_wasm_bg.wasm": {
-        "bytes": 2302876,
-        "sha256": "1efc28b509e27d5dabecc739f567d283f290d82695066e622c4aa3b0cfdd92f4"
+        "bytes": 2307169,
+        "sha256": "3125ac7be4267d60dda40ffa3151048004571720e9b0dfddb200819541940f1e"
       }
     }
   },
   "runtime_inputs": {
     "schema": "garnet.w-play.runtime-inputs/1",
-    "sha256": "87157e04dad14751a0c0d44ec1a0abdedd05ae9f75e1f4470c08c0ec7b53ada3",
+    "sha256": "ac3b51e58b20b629204a4870f86379c18363523c1ae57f5bd92fbedfd90c1a95",
     "files": {
       "apps/garnet-studio/package-lock.json": {
         "bytes": 44279,
@@ -135,12 +135,12 @@
         "sha256": "bf72509961525b4eb2e0702f41da61b4e8087ceee98787b7a046d83a85791a6d"
       },
       "docs/playground/pkg/garnet_wasm_bg.wasm": {
-        "bytes": 2302876,
-        "sha256": "1efc28b509e27d5dabecc739f567d283f290d82695066e622c4aa3b0cfdd92f4"
+        "bytes": 2307169,
+        "sha256": "3125ac7be4267d60dda40ffa3151048004571720e9b0dfddb200819541940f1e"
       },
       "docs/playground/pkg/provenance.json": {
-        "bytes": 8633,
-        "sha256": "438199a4dc82f5c9a51530f930179e2a9206ba99d7a169e77d99403babcd8860"
+        "bytes": 8675,
+        "sha256": "31be419309379bfd1b8914de72d885f125e0352f379e5f1639eefd421edf768f"
       },
       "docs/assets/dev_tools_market_growth_v2_1.png": {
         "bytes": 51317,
@@ -601,7 +601,7 @@
   },
   "visual": {
     "screenshot": "ops/lane2a/evidence/30-playground-browser.png",
-    "screenshot_sha256": "950844f17f655192edd4801aa5982eeb54202ed5e5f3c81ecfe4cc7553ea4548",
+    "screenshot_sha256": "89d9c4e68a3089a2b05da04b40231cb20b45c5466aff2126ec4425c6035ebdf2",
     "desktop": {
       "horizontal_overflow": false,
       "runtime_state": "ready"
