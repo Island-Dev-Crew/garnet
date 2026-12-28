@@ -36,3 +36,38 @@ pub fn run(path: PathBuf, format: CapsFormat) -> ExitCode {
         }
     }
 }
+
+/// Emit declarations for inspection, with an explicit role distinct from grant manifests.
+pub fn review(args: &[String]) -> ExitCode {
+    let path = match args {
+        [flag, path] if flag == "--review-profile" && !path.starts_with("--") => {
+            PathBuf::from(path)
+        }
+        [path, flag] if flag == "--review-profile" && !path.starts_with("--") => {
+            PathBuf::from(path)
+        }
+        _ => {
+            eprintln!("usage: garnet caps --review-profile PATH");
+            return ExitCode::from(2);
+        }
+    };
+    let result = super::diff_caps_review::declared_surface(&path).and_then(|surface| {
+        let draft = CapabilityManifest::from_surface(surface).to_standard_profile_json();
+        let mut profile: serde_json::Value =
+            serde_json::from_str(&draft).map_err(|e| e.to_string())?;
+        profile["schema"] = "garnet.declarations/1".into();
+        profile["role"] = "declarations".into();
+        profile["approval"] = false.into();
+        Ok(profile)
+    });
+    match result {
+        Ok(profile) => {
+            println!("{profile}");
+            ExitCode::SUCCESS
+        }
+        Err(message) => {
+            eprintln!("garnet caps: cannot review declarations: {message}");
+            ExitCode::from(2)
+        }
+    }
+}

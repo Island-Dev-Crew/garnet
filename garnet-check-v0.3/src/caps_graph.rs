@@ -43,9 +43,9 @@
 //! ## Impl-method identity
 //!
 //! Impl methods are keyed `Owner::name` (the impl block's target type's last
-//! path segment, e.g. `A::go`), exactly mirroring the S114 capability surface
-//! (the `capability_surface` module) so the graph and the surface AGREE on every
-//! impl-method name. Free (non-impl) functions keep their bare name. Without
+//! path segment, e.g. `A::go`). The declaration surface may retain a longer
+//! qualified owner. Trace lookups use graph keys and reject collisions.
+//! Free (non-impl) functions keep their bare name. Without
 //! this, `impl A { def go() }` and `impl B { def go() }` collided under the
 //! bare key `"go"` and the second overwrote the first — authority was
 //! mis-attributed.
@@ -85,12 +85,9 @@ use crate::capset::CapSet;
 use garnet_parser::ast::{
     ActorItem, Capability, Expr, FnDef, FnMode, Item, Module, Stmt, TypeExpr,
 };
+use garnet_parser::token::Span;
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The graph key for a function. Free functions key on their bare name; impl
-/// methods key on `Owner::name`. This MUST match the `Owner::method` naming
-/// the S114 capability surface uses ([`crate::capability_surface`]) so the
-/// graph and the surface agree on impl-method identity.
 /// Collect the constructor row (`memory::<kind>`) of every `memory` declaration
 /// under `items`, recursing into nested modules and into actor bodies. The walk
 /// mirrors the interpreter's `require_module_memory_capabilities`.
@@ -111,6 +108,8 @@ fn collect_memory_declaration_rows(items: &[Item], rows: &mut Vec<String>) {
     }
 }
 
+/// Graph keys use bare free-function names and short impl labels.
+/// The declaration surface keeps full paths and remains a separate namespace.
 fn fn_key(owner: Option<&str>, name: &str) -> String {
     match owner {
         Some(owner) => format!("{owner}::{name}"),
@@ -119,8 +118,8 @@ fn fn_key(owner: Option<&str>, name: &str) -> String {
 }
 
 /// A short label for an impl block's owning type — the last path segment of
-/// the target type. Mirrors `capability_surface::type_label` exactly so the
-/// graph and the surface derive identical owner labels.
+/// the target type. Unlike `capability_surface::type_label` the graph
+/// cannot distinguish equal last segments. Colliding keys have no unique anchor.
 fn type_label(ty: &TypeExpr) -> String {
     match ty {
         TypeExpr::Named { path, .. } => path.last().cloned().unwrap_or_else(|| "impl".to_string()),
@@ -159,13 +158,114 @@ pub fn check_caps_coverage(module: &Module) -> CapsReport {
     graph.verify()
 }
 
+/// One static edge, as selected by the existing checker. A method matched
+/// by name alone does not establish which implementation will run.
+pub struct CapsStep {
+    pub target: String,
+    pub call_site: Option<Span>,
+    pub resolution: &'static str,
+    label: String,
+}
+
+/// A partial route stops at the incoming call to the first non-unique target.
+/// The body at that key cannot establish any following edge.
+pub enum CapsRoute {
+    AmbiguousOwner,
+    AmbiguousTarget(Vec<CapsStep>),
+    /// Multiple method candidates. Keep only the prefix before dispatch.
+    AmbiguousMethod(Vec<CapsStep>, Option<Span>),
+    /// A last-segment lookup does not identify the written qualified path.
+    QualifiedFallback(Vec<CapsStep>, Option<Span>),
+    Unresolved,
+    Resolved(Vec<CapsStep>, CapsStep),
+}
+
+/// Additional graph data for opt-in static traces only. A graph key can
+/// represent more than one declaration, such as names in nested modules.
+/// Only unambiguous keys have a definition span.
+pub struct CapsTrace {
+    graph: CapsGraph,
+    definitions: BTreeMap<String, Option<Span>>,
+}
+
+impl CapsTrace {
+    pub fn new(module: &Module) -> Self {
+        let mut definitions = BTreeMap::new();
+        for (_, f, block) in crate::capability_surface::capability_functions(module) {
+            let owner = block.map(|b| type_label(&b.target));
+            definitions
+                .entry(fn_key(owner.as_deref(), &f.name))
+                .and_modify(|span| *span = None)
+                .or_insert(Some(f.span));
+        }
+        Self {
+            graph: CapsGraph::build(module),
+            definitions,
+        }
+    }
+
+    pub fn definition(&self, key: &str) -> Option<Span> {
+        self.definitions.get(key).copied().flatten()
+    }
+
+    /// Check the full route before a display can elide any intermediate steps.
+    pub fn source(&mut self, caller: &str, missing: &str) -> CapsRoute {
+        if self.definition(caller).is_none() {
+            return CapsRoute::AmbiguousOwner;
+        }
+        let Some((end, mut path)) = self.graph.trace_cap_source(caller, missing) else {
+            return CapsRoute::Unresolved;
+        };
+        for (index, step) in path.iter().enumerate() {
+            let site = step.call_site;
+            if step.resolution == "qualified_fallback" {
+                path.truncate(index);
+                return CapsRoute::QualifiedFallback(path, site);
+            }
+            if step.resolution == "ambiguous_method" {
+                path.truncate(index);
+                return CapsRoute::AmbiguousMethod(path, site);
+            }
+            if self.definition(&step.target).is_none() {
+                path.truncate(index + 1);
+                return CapsRoute::AmbiguousTarget(path);
+            }
+        }
+        if end.resolution == "qualified_fallback" {
+            return CapsRoute::QualifiedFallback(path, end.call_site);
+        }
+        CapsRoute::Resolved(path, end)
+    }
+}
+
 // ── Internal state ─────────────────────────────────────────────────
+
+// Store one representative call per callee in the exact order formerly used
+// by the callee set. Synthetic inputs and nested parser fragments lack a file site.
+type Calls = BTreeMap<CalleeRef, CallSite>;
+
+#[derive(Clone, Copy, Default)]
+struct CallSite {
+    span: Option<Span>,
+    fallback: bool,
+}
+
+impl CallSite {
+    fn of(callee: &Expr, edge: &CalleeRef, span: Span) -> Self {
+        let fallback = matches!(callee, Expr::Path(parts, _) if parts.len() > 1
+            && !matches!(edge, CalleeRef::Primitive(key) if key == &parts.join("::")));
+        Self {
+            span: Some(span),
+            fallback,
+        }
+    }
+}
 
 struct CapsGraph {
     /// fn key → set of callee names (user fns + primitives by their
     /// registry key, bare or qualified). Keyed by [`fn_key`]: free fns by bare
     /// name, impl methods by `Owner::name`.
-    callees: BTreeMap<String, BTreeSet<CalleeRef>>,
+    callees: BTreeMap<String, Calls>,
     /// fn key → declared `@caps(...)` set. Unknown (user-defined) names
     /// set [`CapSet::OTHER`] so annotation *presence* survives — see the
     /// claim boundary in `capset.rs`. Keyed by [`fn_key`].
@@ -307,11 +407,10 @@ impl CapsGraph {
         if graph.declared.contains_key("main") {
             let mut rows = Vec::new();
             collect_memory_declaration_rows(&module.items, &mut rows);
-            graph
-                .callees
-                .entry("main".to_string())
-                .or_default()
-                .extend(rows.into_iter().map(CalleeRef::Primitive));
+            let main = graph.callees.entry("main".to_string()).or_default();
+            for row in rows {
+                main.entry(CalleeRef::Primitive(row)).or_default();
+            }
         }
 
         graph
@@ -401,7 +500,7 @@ impl CapsGraph {
 
     fn record_fn_callees(&mut self, f: &FnDef, owner: Option<&str>) {
         let key = fn_key(owner, &f.name);
-        let mut callees: BTreeSet<CalleeRef> = BTreeSet::new();
+        let mut callees = Calls::new();
         for s in &f.body.stmts {
             self.walk_stmt_for_callees(s, &mut callees);
         }
@@ -411,7 +510,7 @@ impl CapsGraph {
         self.callees.insert(key, callees);
     }
 
-    fn walk_stmt_for_callees(&self, s: &Stmt, out: &mut BTreeSet<CalleeRef>) {
+    fn walk_stmt_for_callees(&self, s: &Stmt, out: &mut Calls) {
         match s {
             Stmt::Expr(e) => self.walk_expr_for_callees(e, out),
             Stmt::Let(decl) => self.walk_expr_for_callees(&decl.value, out),
@@ -448,11 +547,12 @@ impl CapsGraph {
         }
     }
 
-    fn walk_expr_for_callees(&self, e: &Expr, out: &mut BTreeSet<CalleeRef>) {
+    fn walk_expr_for_callees(&self, e: &Expr, out: &mut Calls) {
         match e {
             Expr::Call { callee, args, .. } => {
                 if let Some(cref) = self.resolve_callee(callee) {
-                    out.insert(cref);
+                    let site = CallSite::of(callee, &cref, e.span());
+                    out.entry(cref).or_insert(site);
                 }
                 // Walk the callee expr in case it's more complex (e.g. a
                 // closure expression or a field access whose RHS is itself a
@@ -475,7 +575,11 @@ impl CapsGraph {
                 // the module docs and `CalleeRef::MethodByName`). Keep
                 // recursing into receiver + args so nested free-function calls
                 // are still captured.
-                out.insert(CalleeRef::MethodByName(method.clone()));
+                out.entry(CalleeRef::MethodByName(method.clone()))
+                    .or_insert(CallSite {
+                        span: Some(e.span()),
+                        fallback: false,
+                    });
                 self.walk_expr_for_callees(receiver, out);
                 for a in args {
                     self.walk_expr_for_callees(a, out);
@@ -485,7 +589,8 @@ impl CapsGraph {
                 self.walk_expr_for_callees(lhs, out);
                 if *op == garnet_parser::ast::BinOp::Pipeline {
                     if let Some(target) = self.resolve_callee(rhs) {
-                        out.insert(target);
+                        let site = CallSite::of(rhs, &target, rhs.span());
+                        out.entry(target).or_insert(site);
                     }
                 }
                 self.walk_expr_for_callees(rhs, out);
@@ -567,11 +672,7 @@ impl CapsGraph {
         }
     }
 
-    fn walk_pattern_for_callees(
-        &self,
-        pattern: &garnet_parser::ast::Pattern,
-        out: &mut BTreeSet<CalleeRef>,
-    ) {
+    fn walk_pattern_for_callees(&self, pattern: &garnet_parser::ast::Pattern, out: &mut Calls) {
         use garnet_parser::ast::Pattern;
         match pattern {
             Pattern::Literal(expr, _) => self.walk_expr_for_callees(expr, out),
@@ -584,11 +685,7 @@ impl CapsGraph {
         }
     }
 
-    fn walk_interp_for_callees(
-        &self,
-        lit: &garnet_parser::ast::StringLit,
-        out: &mut BTreeSet<CalleeRef>,
-    ) {
+    fn walk_interp_for_callees(&self, lit: &garnet_parser::ast::StringLit, out: &mut Calls) {
         // Each `StrPart::Interp(src)` strictly shrinks the source string length by
         // at least 4 bytes (`"#{` + `}"`). Draining nested interpolations through a
         // heap worklist avoids any arbitrary nesting cutoff while keeping stack depth O(1).
@@ -636,14 +733,20 @@ impl CapsGraph {
             if let Ok(module) = garnet_parser::parse_source(&wrapped) {
                 for item in &module.items {
                     if let Item::Fn(f) = item {
-                        self.walk_block(&f.body, out);
+                        // This AST was parsed in a synthetic wrapper. Keep the
+                        // callee but never expose fragment offsets in the outer file.
+                        let mut fragment = Calls::new();
+                        self.walk_block(&f.body, &mut fragment);
+                        for (key, site) in fragment {
+                            out.entry(key).or_insert(CallSite { span: None, ..site });
+                        }
                     }
                 }
             }
         }
     }
 
-    fn walk_block(&self, b: &garnet_parser::ast::Block, out: &mut BTreeSet<CalleeRef>) {
+    fn walk_block(&self, b: &garnet_parser::ast::Block, out: &mut Calls) {
         for s in &b.stmts {
             self.walk_stmt_for_callees(s, out);
         }
@@ -761,7 +864,7 @@ impl CapsGraph {
 
         let mut caps = CapSet::EMPTY;
         let mut targets = Vec::new();
-        for callee in self.callees.get(fn_name).into_iter().flatten() {
+        for (callee, _) in self.callees.get(fn_name).into_iter().flatten() {
             match callee {
                 CalleeRef::Primitive(key) => {
                     if let Some(&pc) = self.prim_caps.get(key) {
@@ -854,8 +957,11 @@ impl CapsGraph {
     /// contain `missing`, at every hop.
     fn find_cap_source(&mut self, fn_name: &str, missing: &str) -> String {
         match self.trace_cap_source(fn_name, missing) {
-            Some((prim, path)) if path.is_empty() => prim,
-            Some((prim, path)) => format!("{prim} (via {})", render_hops(&path)),
+            Some((prim, path)) if path.is_empty() => prim.target,
+            Some((prim, path)) => {
+                let labels: Vec<_> = path.into_iter().map(|step| step.label).collect();
+                format!("{} (via {})", prim.target, render_hops(&labels))
+            }
             None => "<unknown>".to_string(),
         }
     }
@@ -867,61 +973,85 @@ impl CapsGraph {
     /// a function is entered at most once so a cycle cannot be re-walked.
     /// Iterative with an explicit frontier: depth is bounded by the number of
     /// functions, never by the Rust stack (the deep-chain regression test).
-    fn trace_cap_source(&mut self, fn_name: &str, missing: &str) -> Option<(String, Vec<String>)> {
+    fn trace_cap_source(
+        &mut self,
+        fn_name: &str,
+        missing: &str,
+    ) -> Option<(CapsStep, Vec<CapsStep>)> {
         let mut visited: BTreeSet<String> = BTreeSet::new();
         visited.insert(fn_name.to_string());
         // Each frame: the function being scanned and its pending callee hops
         // (already filtered to those that can reach `missing`), in `BTreeSet`
         // order so the choice is deterministic. `path` holds the hop label of
         // every frame below the root.
-        let mut frames: Vec<Vec<(String, String)>> = vec![self.reaching_hops(fn_name, missing)];
-        let mut path: Vec<String> = Vec::new();
+        let mut frames = vec![self.reaching_hops(fn_name, missing)];
+        let mut path = Vec::new();
         while let Some(frame) = frames.last_mut() {
-            let Some((label, target)) = frame.pop() else {
+            let Some(step) = frame.pop() else {
                 frames.pop();
                 path.pop();
                 continue;
             };
-            if label.is_empty() {
+            if step.label.is_empty() {
                 // A direct primitive: the search ends here.
-                return Some((target, path));
+                return Some((step, path));
             }
-            if !visited.insert(target.clone()) {
+            if !visited.insert(step.target.clone()) {
                 continue;
             }
-            path.push(label);
-            frames.push(self.reaching_hops(&target, missing));
+            frames.push(self.reaching_hops(&step.target, missing));
+            path.push(step);
         }
         None
     }
 
-    /// The callees of `fn_name` that carry `missing`, as `(hop label, target)`
-    /// pairs in reverse `BTreeSet` order (so `Vec::pop` yields the first). A
+    /// The callees of `fn_name` that carry `missing`, as static edges
+    /// in reverse `BTreeSet` order (so `Vec::pop` yields the first). A
     /// primitive hop has an empty label and the qualified primitive as target;
     /// a user-fn hop is labelled with the fn name; a method hop is labelled
     /// `.method() → Target` and its target is the impl fn.
-    fn reaching_hops(&mut self, fn_name: &str, missing: &str) -> Vec<(String, String)> {
+    fn reaching_hops(&mut self, fn_name: &str, missing: &str) -> Vec<CapsStep> {
         let callees = self.callees.get(fn_name).cloned().unwrap_or_default();
         let mut hops = Vec::new();
-        for callee in callees {
+        for (callee, site) in callees {
+            let step = |label, target, resolution| CapsStep {
+                label,
+                target,
+                call_site: site.span,
+                resolution: if site.fallback {
+                    "qualified_fallback"
+                } else {
+                    resolution
+                },
+            };
             match callee {
                 CalleeRef::Primitive(ref key) => {
                     if let Some(&pc) = self.prim_caps.get(key) {
                         if pc.contains(missing) {
-                            hops.push((String::new(), self.qualified_prim_name(key, missing)));
+                            hops.push(step(
+                                String::new(),
+                                self.qualified_prim_name(key, missing),
+                                "primitive",
+                            ));
                         }
                     }
                 }
                 CalleeRef::UserFn(ref name) => {
                     if self.transitive_caps(name).contains(missing) {
-                        hops.push((name.clone(), name.clone()));
+                        hops.push(step(name.clone(), name.clone(), "function"));
                     }
                 }
                 CalleeRef::MethodByName(ref method) => {
                     let targets = self.method_index.get(method).cloned().unwrap_or_default();
+                    // Count all candidates before filtering by capability.
+                    let resolution = if targets.len() > 1 {
+                        "ambiguous_method"
+                    } else {
+                        "method_by_name"
+                    };
                     for target in targets {
                         if self.transitive_caps(&target).contains(missing) {
-                            hops.push((format!(".{method}() → {target}"), target));
+                            hops.push(step(format!(".{method}() → {target}"), target, resolution));
                         }
                     }
                 }

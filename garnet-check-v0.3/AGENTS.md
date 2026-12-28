@@ -44,6 +44,24 @@ Owns safe-mode validation, CapCaps propagation, borrow/safety checks, and depend
 - `capability_surface`/`caps_diff` keep full string fidelity (including
   unknown and wildcard names): a gained unknown capability must still gate
   as authority expansion in diff-caps.
+- Preserve the distinction between the full function traversal and the
+  declared-only capability surface. The former includes functions without
+  caps annotations so declaration review can distinguish annotation loss
+  from function removal. The latter must preserve legacy canonical bytes.
+- Static review uses `capability_functions` for qualified names and `CapsTrace`
+  for the checker's graph keys. A definition is only known for a unique
+  key. Each edge retains its first recorded site or null when unavailable.
+  An interpolation's fragment span is never a file offset.
+  CapsRoute checks the complete path for a duplicate key before elision.
+  Never report the body of an ambiguous target or a continuation through it.
+  Count all method candidates before filtering by capability. A last-segment
+  fallback for a qualified call does not prove a target. Mark name-based
+  method resolution explicitly, even when hidden by display limits. Preserve the existing
+  diagnostic order and human path labels. `cmd/check_trace.rs` associates
+  over-catch and bounded-loop spans with `check_module` errors by variant
+  and ordinal. A change to any of these passes must update this join and
+  the mixed-order trace tests. Run `review_paths` and the CLI `check_trace`,
+  `review_flags` and `diff_caps_review` suites together.
 - Memory declarations charge `mem` (D-04b, cured 2026-09-18). `CapsGraph::build`
   attributes every `memory <kind> ..` declaration (top-level, module, actor)
   to the program entry `main` as a `memory::<kind>` primitive callee, so

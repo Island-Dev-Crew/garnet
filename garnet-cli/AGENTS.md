@@ -95,6 +95,36 @@ Owns the `garnet` binary, subcommand routing, template embedding, deterministic 
   exit codes, scoped to the declared surface only (no bounds-delta claim;
   bound annotations are not part of the caps surface). On exit 2
   (usage/parse error) no JSON is emitted — stdout empty, error on stderr.
+- The opt-in `diff-caps --machine --review` has its own
+  `garnet.diff-caps.review/1` contract. Never route existing gates through
+  it implicitly. It compares qualified syntactic labels per relative file,
+  retaining functions without annotations. `file_changes` reports additions
+  and removals even for empty sources, separately from `changes` for functions.
+  Added or removed files or functions,
+  gains and annotation churn request human review (1). A stable declaration
+  surface or a pure narrowing returns 0. Neither authorizes code. Invalid
+  input, duplicate labels, repeated caps annotations, skipped directories
+  or linked source files return 2 with no JSON. This also applies to
+  unsupported impl identities and owner collisions. Old and new source digests
+  identify parsed bytes. Confirm authorship separately. Run the diff_caps_review tests
+  alongside diff_caps and man_page before changing this surface.
+- For file additions and removals, pass `--added FILE` or `--removed FILE`
+  after `diff-caps --machine --review`. A missing side has a null digest.
+  `check --format trace FILE` reports static diagnostics without running code.
+  Ranges use zero-based UTF-16. Function precision anchors a definition.
+  Each hop has a separate `call_range`. Missing ranges stay null, including
+  fragment-local call sites. `method_by_name` indicates an approximation.
+  A missing permission remains a diagnostic even when its path is incomplete.
+  Stop at the first ambiguous target and omit the path for an ambiguous owner.
+  Keep name-only method uncertainty even in omitted hops. For several method
+  candidates or a last-segment fallback, show only the preceding path and
+  `unresolved_call_range` (nullable). Never select an implementation.
+  Keep the over-catch and bounded-loop ordinal joins in sync with
+  `garnet-check` and rerun `review_flags` and `check_trace` after edits.
+- `caps --review-profile PATH` emits `garnet.declarations/1` from the same
+  complete scan. It retains the draft scope, producer and limitations.
+  Never use a review record to grant runtime permissions. Keep
+  `caps --standard-profile` and existing gate outputs byte-stable.
 - The shared collector (`cmd::verify_gate::collect_targets`) must not hide
   DECLARED authority behind a directory name (crown C B-1). Skips are matched
   by NAME — a convention, not a verified ownership fact: `target`, `.git`,

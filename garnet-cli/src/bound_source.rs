@@ -4,6 +4,11 @@ use same_file::Handle;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
+/// Raw source digest for independent verification across compiler lanes.
+pub(crate) fn sha256(text: &str) -> String {
+    crate::manifest::hex_encode(&garnet_stdlib::crypto::sha256_hash(text.as_bytes()))
+}
+
 #[derive(Clone, Debug)]
 pub(crate) struct BoundSource {
     pub(crate) path: PathBuf,

@@ -1,0 +1,39 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "f35b06b691afd8a219b29339109776a393cf539e",
+  "blocking_findings": [],
+  "content_digest": "sha256:f55cd90c4139de245071a805d4b9a523c0af0dcdf0015079f2d46f716058978b",
+  "head_repository": "Navigata1/garnet",
+  "head_repository_id": 1220086908,
+  "pull_request_id": 6076278485,
+  "pull_request_number": 654,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Content proof binds reviewed_head 7e8e08392ea71dcf6398bb27fec37b31bf2f3f42 (tree 1bde1bb28611979ec475b0e1059e902ca6a5968a) on f35b06b691afd8a219b29339109776a393cf539e and does not extend or backdate reviewed_head coverage. IDC-Trust-Review approved predecessor 7e8e08392ea71dcf6398bb27fec37b31bf2f3f42 in review 6523717205 at 2026-12-27T20:58:09Z. CI 52170273937 had already failed trust step 104 in job 161323537173 at 20:57:37Z because the exact approval was absent. The CI test matrix did not expand. Studio cargo-deny passed after the field-offset change. The repaired Ubuntu REPL regression test remains unconfirmed on hosted Linux. Across workflows 21 of 31 required checks passed. GitHub cancelled macOS determinism 161324413219 before assignment and skipped the dependent comparison. The optional base-controlled workflow failed at startup with zero jobs. No rerun or U-59 exception was used. Gemini 4 Neon cleared R6 source only on Standards and Spec. Verdict SHA-256 2e4457d44b01b4bc11869a685522bba84a87c68793a6e058ea29fa07061ced5d. This successor adds only a seventh review record. The two repairs, all six earlier records, the compiler, runner selection, and policies are unchanged. The existing editor discrepancy on calls before :: also occurs on main and remains outside this opt-in compiler review. The review_state field specifies a required future condition. The complete new record-containing head needs fresh independent review, authenticated IDC-Trust-Review approval, all required checks and dual owner readback. No earlier approval or CI credit transfers. No merge, release or bypass is asserted.",
+  "review_state": "APPROVED",
+  "reviewed_head": "7e8e08392ea71dcf6398bb27fec37b31bf2f3f42",
+  "reviewed_tree": "1bde1bb28611979ec475b0e1059e902ca6a5968a",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "garnet-check-v0.3/src/capability_surface.rs",
+    "garnet-check-v0.3/src/caps_graph.rs",
+    "garnet-cli/src/bin/garnet.rs",
+    "garnet-cli/src/bound_source.rs",
+    "garnet-cli/src/cap_manifest.rs",
+    "garnet-cli/src/cmd/caps.rs",
+    "garnet-cli/src/cmd/check_trace.rs",
+    "garnet-cli/src/cmd/diff_caps_review.rs",
+    "garnet-cli/src/cmd/mod.rs",
+    "garnet-cli/src/edition_manifest.rs",
+    "garnet-cli/src/manifest.rs"
+  ],
+  "verdict": "pass"
+}

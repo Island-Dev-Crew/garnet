@@ -13,7 +13,7 @@
 //! NOT the `Debug` rendering some call sites used). Every list is sorted and
 //! deduplicated, so the surface is byte-stable across runs and machines.
 
-use garnet_parser::ast::{Annotation, Capability, FnDef, Item, Module, TypeExpr};
+use garnet_parser::ast::{Annotation, Capability, FnDef, ImplBlock, Item, Module, TypeExpr};
 use std::collections::BTreeSet;
 
 /// The label for an impl block's owning type in per-function names: the type's
@@ -26,9 +26,12 @@ fn type_label(ty: &TypeExpr) -> String {
     }
 }
 
+/// Syntactic label, function, and optional containing impl block.
+pub type CapabilityFunction<'a> = (String, &'a FnDef, Option<&'a ImplBlock>);
+
 /// Collect every capability-bearing function in the module tree — top-level
-/// functions, **impl-block methods**, and functions in nested modules — as
-/// `(qualified_name, &FnDef)`. S114 closed a hole where impl-method `@caps` was
+/// functions, **impl-block methods**, and functions in nested modules — including
+/// the impl owner. S114 closed a hole where impl-method `@caps` was
 /// enforced at runtime (the interpreter installs the guard for any managed `FnDef`)
 /// but invisible here, so a file-/net-reading impl method reported an empty surface
 /// and slipped past `diff-caps`, the seal manifest, and the agent-loop gate.
@@ -38,20 +41,29 @@ fn type_label(ty: &TypeExpr) -> String {
 /// of an impl on an unqualified type keep their names; an impl written with a
 /// path (`impl a::R`) names its methods by that full path. Before this, same-named
 /// functions in two modules shared one name and `diff-caps` kept only the last.
-fn collect_cap_fns<'a>(items: &'a [Item], prefix: &str, out: &mut Vec<(String, &'a FnDef)>) {
+fn collect_cap_fns<'a>(items: &'a [Item], prefix: &str, out: &mut Vec<CapabilityFunction<'a>>) {
     for item in items {
         match item {
-            Item::Fn(f) => out.push((format!("{prefix}{}", f.name), f)),
+            Item::Fn(f) => out.push((format!("{prefix}{}", f.name), f, None)),
             Item::Impl(block) => {
                 let owner = type_label(&block.target);
                 for m in &block.methods {
-                    out.push((format!("{prefix}{owner}::{}", m.name), m));
+                    out.push((format!("{prefix}{owner}::{}", m.name), m, Some(block)));
                 }
             }
             Item::Module(m) => collect_cap_fns(&m.items, &format!("{prefix}{}::", m.name), out),
             _ => {}
         }
     }
+}
+
+/// All functions in S35 traversal order, including those without `@caps`.
+/// Their names are syntactic labels, not resolved identities. A consumer
+/// comparing revisions must handle repeated names before pairing entries.
+pub fn capability_functions(module: &Module) -> Vec<CapabilityFunction<'_>> {
+    let mut fns = Vec::new();
+    collect_cap_fns(&module.items, "", &mut fns);
+    fns
 }
 
 /// A program's declared capability surface — the canonical input to the S36
@@ -74,10 +86,7 @@ pub fn capability_surface(module: &Module) -> CapabilitySurface {
     let mut per_function: Vec<(String, Vec<String>)> = Vec::new();
     let mut has_wildcard = false;
 
-    let mut fns: Vec<(String, &FnDef)> = Vec::new();
-    collect_cap_fns(&module.items, "", &mut fns);
-
-    for (name, f) in fns {
+    for (name, f, _) in capability_functions(module) {
         let mut declared = false;
         let mut fn_caps: BTreeSet<String> = BTreeSet::new();
         for ann in &f.annotations {

@@ -49,6 +49,13 @@ fn main() -> ExitCode {
         "add" => cmd::add::run(&args[1..]),
         "agent-loop" => cmd::agent_loop::run(&args[1..]),
         "parse" => cmd::parse::run(&args[1..]),
+        "check"
+            if args[1..]
+                .windows(2)
+                .any(|pair| pair == ["--format", "trace"]) =>
+        {
+            cmd::check_trace::run(&args[1..])
+        }
         "check" => {
             let mut suggest = false;
             let mut format = cmd::check::CheckFormat::Human;
@@ -86,6 +93,9 @@ fn main() -> ExitCode {
                 return ExitCode::from(2);
             };
             cmd::check::run(PathBuf::from(file), suggest, format)
+        }
+        "caps" if args[1..].iter().any(|a| a == "--review-profile") => {
+            cmd::caps::review(&args[1..])
         }
         "caps" => {
             let mut standard_profile = false;
@@ -303,6 +313,9 @@ fn main() -> ExitCode {
                     ExitCode::from(2)
                 }
             }
+        }
+        "diff-caps" if args.iter().skip(1).any(|arg| arg == "--review") => {
+            cmd::diff_caps_review::run(&args[1..])
         }
         "diff-caps" => {
             let mut machine = false;

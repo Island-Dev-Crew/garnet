@@ -47,6 +47,27 @@ pub fn resolve_edition_for(source: &Path) -> Result<ResolvedEdition, String> {
     }
 }
 
+/// Review cannot assume the default when a project manifest is unreadable.
+pub(crate) fn resolve_review_edition(source: &Path) -> Result<Edition, String> {
+    let source = source.canonicalize().map_err(|e| e.to_string())?;
+    for dir in source.ancestors().skip(1) {
+        let path = dir.join("Garnet.toml");
+        match path.symlink_metadata() {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => return Err(e.to_string()),
+            Ok(m) if !m.is_file() => return Err("expected a regular Garnet.toml".into()),
+            Ok(_) => {}
+        }
+        let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+        let resolved = resolve_edition_from_manifest(&text)?;
+        if let Some(warning) = resolved.warning {
+            eprintln!("{warning}");
+        }
+        return Ok(resolved.edition);
+    }
+    Ok(Edition::current())
+}
+
 /// Pure mapping from `Garnet.toml` text to an [`Edition`] (factored out so it is
 /// directly testable without touching the filesystem).
 pub fn resolve_edition_from_manifest(text: &str) -> Result<ResolvedEdition, String> {

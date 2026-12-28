@@ -1,0 +1,39 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "f35b06b691afd8a219b29339109776a393cf539e",
+  "blocking_findings": [],
+  "content_digest": "sha256:f55cd90c4139de245071a805d4b9a523c0af0dcdf0015079f2d46f716058978b",
+  "head_repository": "Navigata1/garnet",
+  "head_repository_id": 1220086908,
+  "pull_request_id": 6076278485,
+  "pull_request_number": 654,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Content proof binds reviewed_head 7df866cc5739777bdb2d8e59efe2e16e0d0f203f (tree 5fde94d3a2704ee87258d514e05187ca650b5aa1) on f35b06b691afd8a219b29339109776a393cf539e and does not extend or backdate reviewed_head coverage. Google Gemini 4 Neon approved Spec and Standards for the opt-in declaration review, call evidence, profile and accompanying browser proof. The fresh Standards assessment resolved missing local evidence at the same source. Local review verdict SHA-256 5427b91e33e1a0b029276442f4ccdcf4e277c37c4e7bf053a5cbcd92574f5090. No open blocking findings in the reviewed change. Local workspace passed 2547 tests plus 6 separate stress tests. Browser smoke passed 58 requests. The review_state field is a required future condition. Hosted checks, authenticated IDC-Trust-Review approval at the exact record-containing head and owner merge remain pending. No live approval or release is asserted. Interim approval and rerun practice does not satisfy enforced role separation.",
+  "review_state": "APPROVED",
+  "reviewed_head": "7df866cc5739777bdb2d8e59efe2e16e0d0f203f",
+  "reviewed_tree": "5fde94d3a2704ee87258d514e05187ca650b5aa1",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "garnet-check-v0.3/src/capability_surface.rs",
+    "garnet-check-v0.3/src/caps_graph.rs",
+    "garnet-cli/src/bin/garnet.rs",
+    "garnet-cli/src/bound_source.rs",
+    "garnet-cli/src/cap_manifest.rs",
+    "garnet-cli/src/cmd/caps.rs",
+    "garnet-cli/src/cmd/check_trace.rs",
+    "garnet-cli/src/cmd/diff_caps_review.rs",
+    "garnet-cli/src/cmd/mod.rs",
+    "garnet-cli/src/edition_manifest.rs",
+    "garnet-cli/src/manifest.rs"
+  ],
+  "verdict": "pass"
+}

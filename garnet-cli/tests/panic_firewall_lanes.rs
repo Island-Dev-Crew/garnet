@@ -179,17 +179,9 @@ fn repl_preload_survives_a_load_time_panic() {
     let dir = tempfile::TempDir::new().unwrap();
     let path = dir.path().join("preload.garnet");
     std::fs::write(&path, "const BOOM = (0 - 9223372036854775807 - 1).abs()\n").unwrap();
-    let mut child = garnet()
-        .arg("repl")
-        .arg(&path)
-        .stdin(std::process::Stdio::piped())
-        .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::piped())
-        .spawn()
-        .unwrap();
-    use std::io::Write;
-    child.stdin.take().unwrap().write_all(b":quit\n").unwrap();
-    let out = child.wait_with_output().unwrap();
+    // A failed preload exits before the REPL reads stdin. Writing :quit can
+    // race that exit and hide the actual status behind a broken pipe.
+    let out = garnet().arg("repl").arg(&path).output().unwrap();
     let combined = format!(
         "{}{}",
         String::from_utf8_lossy(&out.stdout),
@@ -201,8 +193,11 @@ fn repl_preload_survives_a_load_time_panic() {
         "a repl preload panic must exit 1, not abort; got {:?}\n{combined}",
         out.status
     );
+    let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(
-        combined.contains("preload error"),
-        "the preload panic should be reported as a preload error; got:\n{combined}"
+        stderr.lines().any(|line| {
+            line.starts_with("preload error: runtime panic:") && line.contains("overflow")
+        }),
+        "expected a firewalled preload overflow on stderr; got:\n{combined}"
     );
 }

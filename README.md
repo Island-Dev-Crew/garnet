@@ -93,6 +93,12 @@ and aimed at agent-authored code:
 - **`diff-caps`** — the capability-surface diff as an acceptance gate. When a dependency or an
   agent's PR changes what the code *can do*, you review the program-wide declared authority delta,
   not every line; a per-function gain inside that surface is shown for review, not failed.
+  For individual changes, use `garnet diff-caps --machine --review old.garnet new.garnet`.
+  The opt-in view reports gains, losses and removed annotations per function. A gain or a
+  structural change can return 1 even when the program-wide union stays flat. The default
+  verdict is unchanged. Use `garnet check --format trace file.garnet` for static diagnostics
+  tied to the source bytes and `garnet caps --review-profile file.garnet` for the versioned
+  declaration record. These views cannot grant permissions or approve changes.
 - **`@caps(...)`** — functions declare their OS-authority budget; the CapCaps propagator checks
   declared budgets transitively at check time **across named call chains**, and the entry point
   must declare its budget. Reached instead through a function value, a closure, an actor handler,

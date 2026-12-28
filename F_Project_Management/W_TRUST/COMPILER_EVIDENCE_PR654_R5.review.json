@@ -1,0 +1,39 @@
+{
+  "author_emails": [
+    "email:275140286+islanddevcrew@users.noreply.github.com"
+  ],
+  "author_ids": [
+    275140286
+  ],
+  "base_commit": "f35b06b691afd8a219b29339109776a393cf539e",
+  "blocking_findings": [],
+  "content_digest": "sha256:f55cd90c4139de245071a805d4b9a523c0af0dcdf0015079f2d46f716058978b",
+  "head_repository": "Navigata1/garnet",
+  "head_repository_id": 1220086908,
+  "pull_request_id": 6076278485,
+  "pull_request_number": 654,
+  "repository": "Island-Dev-Crew/garnet",
+  "repository_id": 1218183013,
+  "review_scope": "Content proof binds reviewed_head ed0a2f50b3c78f14f1e20785caae387cfc4c94e3 (tree 2a8fe81290e9671c4293b728b399857c27d1b120) on f35b06b691afd8a219b29339109776a393cf539e and does not extend or backdate reviewed_head coverage. Google Gemini 4 Neon approved the predecessor source for CI on both Standards and Spec. Verdict SHA-256 c1a3693a2e0677b1f7305bc978de886157b3b963a266e4f8cfff204d8b42dd96. IDC-Trust-Review approved that exact predecessor in review 6521786717 at 2026-12-27T14:18:26Z. CI 52121519239 passed on attempt 1, including trust step 104 in job 161167255686. Cross-OS determinism also passed. Across workflows, 28 of 31 required checks passed. GitHub canceled agentic dogfood 161167255175 and the Apple CLI packages 161167256314 and 161167256277 before assigning a runner. No steps ran. The annotations report hosted macOS arm64 capacity constraints. The separate optional Base-controlled trust workflow 52121518335 reported startup_failure without starting a job. No rerun or U-59 exception was used for this predecessor. This successor preserves the four earlier records and changes no compiler, policy or workflow bytes. The existing editor discrepancy on calls before :: also occurs on main and remains outside this opt-in compiler review. The review_state field specifies a required future condition. The new record-containing commit requires fresh independent review, authenticated decisive IDC-Trust-Review approval, all required checks and dual owner readback. No approval or CI credit transfers. No merge, release or bypass is asserted.",
+  "review_state": "APPROVED",
+  "reviewed_head": "ed0a2f50b3c78f14f1e20785caae387cfc4c94e3",
+  "reviewed_tree": "2a8fe81290e9671c4293b728b399857c27d1b120",
+  "reviewer_id": 306739987,
+  "reviewer_login": "IDC-Trust-Review",
+  "schema": "garnet.trust_kernel_review_record/v2",
+  "state": "premerge",
+  "touched_paths": [
+    "garnet-check-v0.3/src/capability_surface.rs",
+    "garnet-check-v0.3/src/caps_graph.rs",
+    "garnet-cli/src/bin/garnet.rs",
+    "garnet-cli/src/bound_source.rs",
+    "garnet-cli/src/cap_manifest.rs",
+    "garnet-cli/src/cmd/caps.rs",
+    "garnet-cli/src/cmd/check_trace.rs",
+    "garnet-cli/src/cmd/diff_caps_review.rs",
+    "garnet-cli/src/cmd/mod.rs",
+    "garnet-cli/src/edition_manifest.rs",
+    "garnet-cli/src/manifest.rs"
+  ],
+  "verdict": "pass"
+}
